@@ -1,0 +1,802 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="StayGenius AI Hotel ERP - Executive Admin Dashboard with Real-Time MySQL Integration.">
+  <title>Executive Dashboard | StayGenius AI</title>
+
+  <!-- Bootstrap 5 CSS & Font Awesome Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Core & Dashboard Stylesheets -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- ==========================================================================
+         SIDEBAR NAVIGATION
+         ========================================================================== -->
+    <aside class="sidebar" id="admin-sidebar">
+      <div class="sidebar-header">
+        <a href="{{ url_for('home') }}" class="sidebar-brand">
+          <div class="sidebar-logo-icon">
+            <i class="fa-solid fa-hotel"></i>
+          </div>
+          <div>
+            <div class="sidebar-brand-name">StayGenius <span>AI</span></div>
+            <span class="sidebar-badge">Hotel ERP Portal</span>
+          </div>
+        </a>
+        <button class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close sidebar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="sidebar-nav-container">
+        <!-- Main Navigation Section -->
+        <div class="nav-section-title">Core Operations</div>
+        <ul class="sidebar-menu">
+          <li class="sidebar-item active">
+            <a href="{{ url_for('dashboard') }}">
+              <i class="fa-solid fa-gauge-high"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('rooms') }}">
+              <i class="fa-solid fa-door-open"></i>
+              <span>Room Management</span>
+              <span class="tag-pill">MySQL</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('housekeeping') }}">
+              <i class="fa-solid fa-broom"></i>
+              <span>Smart Housekeeping</span>
+              <span class="tag-pill ai-live">Live</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('admin_digital_keys') }}">
+              <i class="fa-solid fa-key"></i>
+              <span>Digital Room Keys</span>
+              <span class="tag-pill ai-live">Smart Lock</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="#recent-bookings-section" onclick="showBookingModulePlaceholder(event)">
+              <i class="fa-solid fa-calendar-check"></i>
+              <span>Booking Management</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('guests') }}">
+              <i class="fa-solid fa-users"></i>
+              <span>Guest Directory</span>
+              <span class="tag-pill">Live</span>
+            </a>
+          </li>
+        </ul>
+
+        <!-- Intelligence & Reports Section -->
+        <div class="nav-section-title">Intelligence Modules</div>
+        <ul class="sidebar-menu">
+          <li class="sidebar-item">
+            <a href="{{ url_for('dynamic_pricing') }}">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>Dynamic Pricing</span>
+              <span class="tag-pill ai-live">AI Live</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('analytics') }}">
+              <i class="fa-solid fa-chart-line"></i>
+              <span>Analytics &amp; Reports</span>
+              <span class="tag-pill ai-live">Live</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="#" onclick="showModuleInfo(event, 'System Settings', 'MySQL and ML model parameters are configured in db_config.py and app.py.')">
+              <i class="fa-solid fa-gear"></i>
+              <span>Settings</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- User Profile & Logout in Sidebar Footer -->
+      <div class="sidebar-footer">
+        <div class="sidebar-user-box">
+          <div class="sidebar-user-avatar" id="sidebar-avatar-initials">AU</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name" id="sidebar-user-name">Admin User</div>
+            <div class="sidebar-user-role" id="sidebar-user-role">General Manager (Admin)</div>
+          </div>
+        </div>
+        <button class="btn-sidebar-logout" aria-label="Sign out">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          <span>Logout Portal</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==========================================================================
+         MAIN CONTENT SHELL
+         ========================================================================== -->
+    <div class="main-wrapper">
+      <!-- Top Sticky Navbar -->
+      <header class="top-navbar">
+        <div class="top-nav-left">
+          <button class="menu-toggle-btn" id="menu-toggle-btn" aria-label="Toggle menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+
+          <!-- Top Search Bar -->
+          <div class="top-search-bar">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="dashboard-search-input" placeholder="Search bookings, guests, rooms...">
+          </div>
+        </div>
+
+        <div class="top-nav-right">
+          <!-- Live Date Display in Header -->
+          <div class="top-date-display">
+            <i class="fa-regular fa-calendar"></i>
+            <span id="current-date-text">Loading date...</span>
+          </div>
+
+          <!-- Bootstrap 5 Interactive Notification Dropdown (Live MySQL Logs) -->
+          <div class="dropdown notification-wrapper">
+            <button class="notification-btn"
+                    id="notification-btn"
+                    type="button"
+                    data-bs-toggle="dropdown"
+                    data-bs-auto-close="outside"
+                    aria-expanded="false"
+                    aria-label="System Notifications">
+              <i class="fa-regular fa-bell"></i>
+              <span class="notification-badge" id="notification-badge-count">0</span>
+            </button>
+
+            <div class="dropdown-menu dropdown-menu-end shadow-lg border-0 rounded-4 p-0 overflow-hidden mt-2"
+                 id="notification-dropdown"
+                 aria-labelledby="notification-btn"
+                 style="width: 360px; max-width: calc(100vw - 28px); z-index: 2500;">
+              <div class="d-flex justify-content-between align-items-center px-3 py-3 border-bottom"
+                   style="background: var(--primary-navy); color: #FFFFFF;">
+                <div class="d-flex align-items-center gap-2">
+                  <i class="fa-solid fa-bell text-gold"></i>
+                  <h6 class="mb-0 fw-bold" style="font-size: 0.9rem; color: #FFFFFF;">System &amp; Booking Alerts</h6>
+                </div>
+                <button type="button"
+                        class="btn btn-sm p-0 text-decoration-none"
+                        id="btn-mark-all-read"
+                        style="font-size: 0.74rem; color: var(--accent-gold); font-weight: 600;">
+                  Mark all read
+                </button>
+              </div>
+
+              <div class="notif-list" id="notif-list-body" style="max-height: 320px; overflow-y: auto; background: #FFFFFF;">
+                <div class="text-center py-4 text-muted small">
+                  <i class="fa-solid fa-spinner fa-spin me-1"></i> Loading live MySQL alerts...
+                </div>
+              </div>
+
+              <div class="d-flex justify-content-between align-items-center px-3 py-2 border-top bg-light">
+                <a href="{{ url_for('guests') }}" class="text-decoration-none fw-semibold" style="font-size: 0.78rem; color: var(--primary-navy);">
+                  <i class="fa-solid fa-users me-1"></i> Guest Directory
+                </a>
+                <a href="{{ url_for('analytics') }}" class="text-decoration-none fw-semibold" style="font-size: 0.78rem; color: var(--secondary-blue);">
+                  Full Audit Log <i class="fa-solid fa-arrow-right ms-1"></i>
+                </a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Admin Profile Chip -->
+          <div class="admin-profile-chip" title="Active Admin Session">
+            <div class="chip-avatar" id="top-avatar-initials">AU</div>
+            <div class="chip-details">
+              <div class="chip-name" id="top-admin-name">Admin User</div>
+              <div class="chip-role" id="top-admin-role">Hotel General Manager</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Dashboard Body Content -->
+      <main class="dashboard-content">
+        <!-- 3. Welcome Section (Personalized Admin Greeting & Live Date) -->
+        <div class="dashboard-page-header">
+          <div class="header-greeting">
+            <h1 id="welcome-title">Hotel ERP Executive Dashboard</h1>
+            <p id="welcome-subtitle">
+              <span id="welcome-greeting-text">Welcome back, Administrator.</span>
+              <span class="welcome-date-chip">
+                <i class="fa-regular fa-calendar-check"></i>
+                <span id="welcome-live-date">Loading...</span>
+              </span>
+            </p>
+          </div>
+          <div class="header-actions">
+            <!-- 5. Add New Room Button -->
+            <button type="button" class="btn btn-gold btn-sm" id="btn-open-add-room-modal">
+              <i class="fa-solid fa-plus"></i> Add New Room
+            </button>
+            <!-- 6. Public Site Button -->
+            <a href="{{ url_for('home') }}" class="btn btn-outline-navy btn-sm" id="btn-public-site" target="_blank" title="View Public Hotel Website">
+              <i class="fa-solid fa-arrow-up-right-from-square"></i> Public Site
+            </a>
+          </div>
+        </div>
+
+        <!-- 8. Real-Time Database Connection Status Bar -->
+        <div class="db-status-bar" id="db-status-bar">
+          <div class="db-status-info">
+            <div class="db-status-pill" id="db-status-pill">
+              <span class="status-pulse-dot" id="status-pulse-dot"></span>
+              <span id="db-connection-label">Connecting to MySQL...</span>
+            </div>
+            <span class="db-meta-item" id="db-meta-host">
+              <i class="fa-solid fa-server"></i> Database: <strong id="db-server-name">MySQL (localhost:3306)</strong>
+            </span>
+            <span class="db-meta-item" id="db-meta-sync">
+              <i class="fa-regular fa-clock"></i> Last Synchronized: <strong id="db-sync-time">Checking...</strong>
+            </span>
+          </div>
+          <div class="db-status-actions">
+            <!-- 4. Refresh Live Data Button -->
+            <button class="btn btn-outline-navy btn-sm" id="btn-refresh-stats" title="Fetch latest records from MySQL database">
+              <i class="fa-solid fa-arrows-rotate"></i> <span>Refresh Live Data</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Disconnected Database Connection Alert Banner -->
+        <div class="db-connection-alert" id="db-connection-alert" style="display: none;">
+          <div class="alert-icon-box">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <div class="alert-content">
+            <strong>MySQL Database Connection Required:</strong>
+            <p id="db-error-details">
+              Unable to connect to MySQL database at <code>localhost:3306</code>. Live statistics, room inventory and reservations require an active database connection.
+            </p>
+            <div class="alert-help-actions">
+              <span>Ensure MySQL service is running (XAMPP / MySQL Service) &bull; Verify settings in <code>db_config.py</code></span>
+              <button type="button" class="btn-outline-danger" id="btn-retry-db-connection">
+                <i class="fa-solid fa-rotate-right"></i> Retry Connection
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==========================================================================
+             7. DASHBOARD STATISTICS (8 PROFESSIONAL REAL-TIME CARDS)
+             ========================================================================== -->
+        <div class="stats-grid">
+          <!-- Card 1: Total Rooms -->
+          <div class="stat-card" data-stat-card="total-rooms">
+            <div class="stat-card-top">
+              <span class="stat-card-label">Total Rooms</span>
+              <div class="stat-icon-wrap navy">
+                <i class="fa-solid fa-hotel"></i>
+              </div>
+            </div>
+            <div class="stat-card-value" id="stat-total-rooms">--</div>
+            <div class="stat-card-trend neutral" id="subtext-total-rooms">
+              <i class="fa-solid fa-layer-group"></i> Registered in MySQL Inventory
+            </div>
+          </div>
+
+          <!-- Card 2: Available Rooms -->
+          <div class="stat-card" data-stat-card="available-rooms">
+            <div class="stat-card-top">
+              <span class="stat-card-label">Available Rooms</span>
+              <div class="stat-icon-wrap green">
+                <i class="fa-solid fa-door-open"></i>
+              </div>
+            </div>
+            <div class="stat-card-value text-gold" id="stat-available-rooms">--</div>
+            <div class="stat-card-trend up" id="subtext-available-rooms">
+              <i class="fa-solid fa-circle-check"></i> Ready for Immediate Check-in
+            </div>
+          </div>
+
+          <!-- Card 3: Occupied Rooms -->
+          <div class="stat-card" data-stat-card="occupied-rooms">
+            <div class="stat-card-top">
+              <span class="stat-card-label">Occupied Rooms</span>
+              <div class="stat-icon-wrap blue">
+                <i class="fa-solid fa-user-lock"></i>
+              </div>
+            </div>
+            <div class="stat-card-value" id="stat-occupied-rooms">--</div>
+            <div class="stat-card-trend up" id="subtext-occupied-rooms">
+              <i class="fa-solid fa-user-check"></i> Currently Checked-in Guests
+            </div>
+          </div>
+
+          <!-- Card 4: Reserved Rooms -->
+          <div class="stat-card" data-stat-card="reserved-rooms">
+            <div class="stat-card-top">
+              <span class="stat-card-label">Reserved Rooms</span>
+              <div class="stat-icon-wrap gold">
+                <i class="fa-solid fa-calendar-check"></i>
+              </div>
+            </div>
+            <div class="stat-card-value" id="stat-reserved-rooms">--</div>
+            <div class="stat-card-trend neutral" id="subtext-reserved-rooms">
+              <i class="fa-solid fa-bookmark"></i> Confirmed Advance Bookings
+            </div>
+          </div>
+
+          <!-- Card 5: Total Bookings -->
+          <div class="stat-card" data-stat-card="total-bookings">
+            <div class="stat-card-top">
+              <span class="stat-card-label">Total Bookings</span>
+              <div class="stat-icon-wrap purple">
+                <i class="fa-solid fa-receipt"></i>
+              </div>
+            </div>
+            <div class="stat-card-value" id="stat-total-bookings">--</div>
+            <div class="stat-card-trend neutral" id="subtext-total-bookings">
+              <i class="fa-solid fa-database"></i> Cumulative Database Bookings
+            </div>
+          </div>
+
+          <!-- Card 6: Today's Check-ins -->
+          <div class="stat-card" data-stat-card="today-checkins">
+            <div class="stat-card-top">
+              <span class="stat-card-label">Today's Check-ins</span>
+              <div class="stat-icon-wrap teal">
+                <i class="fa-solid fa-user-check"></i>
+              </div>
+            </div>
+            <div class="stat-card-value" id="stat-checkins">--</div>
+            <div class="stat-card-trend up" id="subtext-today-checkins">
+              <i class="fa-solid fa-clock"></i> Scheduled Arrivals Today
+            </div>
+          </div>
+
+          <!-- Card 7: Today's Check-outs -->
+          <div class="stat-card" data-stat-card="today-checkouts">
+            <div class="stat-card-top">
+              <span class="stat-card-label">Today's Check-outs</span>
+              <div class="stat-icon-wrap amber">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+              </div>
+            </div>
+            <div class="stat-card-value" id="stat-checkouts">--</div>
+            <div class="stat-card-trend neutral" id="subtext-today-checkouts">
+              <i class="fa-solid fa-broom"></i> Departures & Turnaround Queued
+            </div>
+          </div>
+
+          <!-- Card 8: Total Revenue -->
+          <div class="stat-card" data-stat-card="booking-revenue">
+            <div class="stat-card-top">
+              <span class="stat-card-label">Total Revenue</span>
+              <div class="stat-icon-wrap emerald">
+                <i class="fa-solid fa-indian-rupee-sign"></i>
+              </div>
+            </div>
+            <div class="stat-card-value" id="stat-revenue">--</div>
+            <div class="stat-card-trend up" id="subtext-revenue">
+              <i class="fa-solid fa-arrow-trend-up"></i> Completed Transaction Volume
+            </div>
+          </div>
+
+          </div>
+
+        <!-- ==========================================================================
+             CHARTS SECTION (CHART.JS - REAL-TIME DATABASE VISUALIZATIONS)
+             ========================================================================== -->
+        <div class="charts-grid">
+          <!-- Chart 1: Weekly Booking Overview -->
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-title-group">
+                <h3>Weekly Booking Overview</h3>
+                <p>Confirmed reservations vs actual completed guest check-ins from database</p>
+              </div>
+              <span class="badge badge-blue"><i class="fa-solid fa-chart-simple"></i> Real-Time</span>
+            </div>
+            <div class="chart-canvas-container" id="chart-wrapper-weekly">
+              <canvas id="weeklyBookingsChart"></canvas>
+            </div>
+          </div>
+
+          <!-- Chart 2: Room Occupancy Donut -->
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-title-group">
+                <h3>Room Occupancy Ratios</h3>
+                <p>Live inventory distribution calculated from MySQL rooms table</p>
+              </div>
+              <span class="badge badge-gold"><i class="fa-solid fa-circle-notch"></i> Live Ratios</span>
+            </div>
+            <div class="chart-canvas-container" id="chart-wrapper-occupancy">
+              <canvas id="roomOccupancyChart"></canvas>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==========================================================================
+             PHASE 2: REAL-TIME AI DYNAMIC PRICING ENGINE (SCIKIT-LEARN + MYSQL)
+             ========================================================================== -->
+        <section class="ai-pricing-section-card" id="ai-dynamic-pricing-section">
+          <div class="ai-pricing-header">
+            <div>
+              <h3>
+                <i class="fa-solid fa-wand-magic-sparkles text-gold"></i>
+                AI Dynamic Pricing Engine
+                <span class="badge badge-success" style="font-size: 0.7rem;">ML Active</span>
+              </h3>
+              <p>Live Scikit-Learn <code>LinearRegression</code> room rates synced with MySQL occupancy &amp; demand scores.</p>
+            </div>
+            <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+              <button type="button" class="btn btn-gold btn-sm" id="btn-dashboard-recalc-pricing">
+                <i class="fa-solid fa-bolt"></i> <span>Run AI Pricing Model</span>
+              </button>
+              <a href="{{ url_for('dynamic_pricing') }}" class="btn btn-outline-navy btn-sm">
+                <i class="fa-solid fa-sliders"></i> Open Pricing Studio
+              </a>
+            </div>
+          </div>
+
+          <div class="ai-mini-metrics-row">
+            <div class="ai-mini-metric">
+              <span>Avg Dynamic Surge</span>
+              <strong id="dash-ai-avg-surge" class="text-gold">--</strong>
+            </div>
+            <div class="ai-mini-metric">
+              <span>Daily AI Revenue Lift</span>
+              <strong id="dash-ai-daily-lift">--</strong>
+            </div>
+            <div class="ai-mini-metric">
+              <span>Live Occupancy Input</span>
+              <strong id="dash-ai-occupancy">--</strong>
+            </div>
+            <div class="ai-mini-metric">
+              <span>Active ML Model</span>
+              <strong id="dash-ai-model" style="font-size: 0.95rem;">LinearRegression</strong>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table" id="dashboard-pricing-table">
+              <thead>
+                <tr>
+                  <th>Room</th>
+                  <th>Category</th>
+                  <th>Status</th>
+                  <th>Base Price</th>
+                  <th>Demand Score</th>
+                  <th>AI Dynamic Price</th>
+                  <th>Price Surge</th>
+                </tr>
+              </thead>
+              <tbody id="dashboard-pricing-tbody">
+                <tr>
+                  <td colspan="7" style="text-align: center; padding: 24px; color: var(--text-muted);">
+                    <i class="fa-solid fa-spinner fa-spin"></i> Loading AI-calculated dynamic room prices from MySQL...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- ==========================================================================
+             RECENT BOOKINGS TABLE & OCCUPANCY SUMMARY
+             ========================================================================== -->
+        <div class="table-occupancy-grid" id="recent-bookings-section">
+          <!-- Recent Bookings Table -->
+          <div class="dashboard-table-card">
+            <div class="table-card-header" style="flex-wrap: wrap; gap: 10px;">
+              <div>
+                <h3>Recent Bookings (Front-Desk Database Log)</h3>
+                <p style="font-size: 0.78rem; color: var(--text-muted); margin-top: 2px; margin-bottom: 0;">Live reservations synchronized with MySQL staygenius_db</p>
+              </div>
+              <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                <a href="{{ url_for('rooms') }}" class="btn btn-outline-navy btn-sm">
+                  <i class="fa-solid fa-door-open"></i> View All Rooms
+                </a>
+              </div>
+            </div>
+
+            <!-- Booking Management Filters Bar -->
+            <div class="table-filter-bar" style="display: flex; flex-wrap: wrap; gap: 10px; padding: 12px 18px; background: rgba(13, 27, 46, 0.5); border-bottom: 1px solid var(--border-color); align-items: center;">
+              <div style="font-size: 0.8rem; font-weight: 600; color: var(--accent-gold); display: flex; align-items: center; gap: 6px;">
+                <i class="fa-solid fa-filter"></i> Status:
+              </div>
+              <div>
+                <select id="filter-booking-status" class="input-control" style="font-size: 0.82rem !important; padding: 4px 32px 4px 12px !important; height: 34px !important; width: auto !important; min-width: 220px !important; max-width: 100% !important; text-align: left !important; vertical-align: middle !important; box-sizing: border-box !important;">
+                  <option value="All">All Booking Statuses</option>
+                  <option value="Confirmed">Confirmed</option>
+                  <option value="Pending">Pending</option>
+                  <option value="Occupied">Occupied</option>
+                  <option value="Reserved">Reserved</option>
+                  <option value="Cancelled">Cancelled</option>
+                </select>
+              </div>
+              <div style="margin-left: auto;">
+                <button type="button" id="btn-refresh-bookings" class="btn btn-outline-navy btn-xs" style="padding: 4px 10px; font-size: 0.78rem;" title="Refresh live MySQL bookings">
+                  <i class="fa-solid fa-rotate"></i> Refresh
+                </button>
+              </div>
+            </div>
+
+            <div class="table-responsive">
+              <table class="custom-table" id="recent-bookings-table">
+                <thead>
+                  <tr>
+                    <th>Booking Code</th>
+                    <th>Guest Details</th>
+                    <th>Room</th>
+                    <th>Check-in / Out</th>
+                    <th>Total Amount</th>
+                    <th>Booking Status</th>
+                    <th style="text-align: right;">Special Requests</th>
+                  </tr>
+                </thead>
+                <tbody id="bookings-table-tbody">
+                  <tr>
+                    <td colspan="9" class="text-center py-4" style="text-align: center; padding: 30px; color: var(--text-muted);">
+                      <i class="fa-solid fa-spinner fa-spin" style="font-size: 1.5rem; margin-bottom: 8px; display: block;"></i>
+                      Connecting to MySQL database and fetching booking records...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Room Occupancy Summary Widget -->
+          <div class="occupancy-widget-card">
+            <h3>Occupancy Breakdown</h3>
+            <p id="occupancy-summary-subtext">Real-time status calculated from rooms inventory.</p>
+
+            <div class="progress-group">
+              <!-- Occupied -->
+              <div class="progress-item">
+                <div class="progress-item-label">
+                  <span><i class="fa-solid fa-circle text-navy" style="font-size:0.6rem;"></i> Occupied</span>
+                  <span id="progress-occupied-label">-- Rooms (0%)</span>
+                </div>
+                <div class="progress-bar-bg">
+                  <div class="progress-bar-fill occupied" id="progress-occupied" style="width: 0%;"></div>
+                </div>
+              </div>
+
+              <!-- Available -->
+              <div class="progress-item">
+                <div class="progress-item-label">
+                  <span><i class="fa-solid fa-circle text-gold" style="font-size:0.6rem;"></i> Available</span>
+                  <span id="progress-available-label">-- Rooms (0%)</span>
+                </div>
+                <div class="progress-bar-bg">
+                  <div class="progress-bar-fill available" id="progress-available" style="width: 0%;"></div>
+                </div>
+              </div>
+
+              <!-- Reserved -->
+              <div class="progress-item">
+                <div class="progress-item-label">
+                  <span><i class="fa-solid fa-circle" style="color:var(--accent-gold); font-size:0.6rem;"></i> Reserved</span>
+                  <span id="progress-reserved-label">-- Rooms (0%)</span>
+                </div>
+                <div class="progress-bar-bg">
+                  <div class="progress-bar-fill" id="progress-reserved" style="width: 0%; background: var(--accent-gold);"></div>
+                </div>
+              </div>
+
+              <!-- Maintenance -->
+              <div class="progress-item">
+                <div class="progress-item-label">
+                  <span><i class="fa-solid fa-circle" style="color:var(--status-maintenance); font-size:0.6rem;"></i> Maintenance</span>
+                  <span id="progress-maintenance-label">-- Rooms (0%)</span>
+                </div>
+                <div class="progress-bar-bg">
+                  <div class="progress-bar-fill maintenance" id="progress-maintenance" style="width: 0%;"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Fast Action Link Box -->
+            <div class="quick-action-box">
+              <h5>Direct Database Actions</h5>
+              <div style="display:flex; flex-direction:column; gap:8px;">
+                <button type="button" class="btn btn-primary btn-sm" id="btn-quick-add-room" style="width: 100%;">
+                  <i class="fa-solid fa-plus"></i> Add New Room to MySQL
+                </button>
+                <a href="{{ url_for('rooms') }}" class="btn btn-outline-navy btn-sm" style="width: 100%; text-align: center;">
+                  <i class="fa-solid fa-list-check"></i> Manage Full Inventory
+                </a>
+              </div>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       5. ADD NEW ROOM MODAL (DIRECT MYSQL PERSISTENCE)
+       ========================================================================== -->
+  <div class="modal-overlay" id="add-room-modal">
+    <div class="modal-container" style="max-width: 650px;">
+      <div class="modal-header">
+        <h3 class="modal-title">
+          <i class="fa-solid fa-door-open text-gold"></i> Add New Room to MySQL
+        </h3>
+        <button class="modal-close-btn" id="btn-close-room-modal" aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="dashboard-add-room-form" novalidate>
+        <div class="modal-body">
+          <div id="add-room-modal-alert" class="alert-box" style="display: none; margin-bottom: 16px;"></div>
+
+          <div class="modal-form-grid">
+            <!-- Room Number -->
+            <div class="form-group">
+              <label for="room-number-input">Room Number *</label>
+              <input type="text" id="room-number-input" class="input-control" placeholder="e.g. 105, 204, 301" required>
+            </div>
+
+            <!-- Room Type -->
+            <div class="form-group">
+              <label for="room-type-input">Room Type *</label>
+              <select id="room-type-input" class="input-control" required>
+                <option value="Standard">Standard</option>
+                <option value="Deluxe">Deluxe</option>
+                <option value="Suite">Suite</option>
+                <option value="Executive Suite">Executive Suite</option>
+                <option value="Presidential Suite">Presidential Suite</option>
+              </select>
+            </div>
+
+            <!-- Price -->
+            <div class="form-group">
+              <label for="room-price-input">Price Per Night (₹ INR) *</label>
+              <input type="number" id="room-price-input" class="input-control" placeholder="e.g. 3500" min="500" step="100" required>
+            </div>
+
+            <!-- Capacity -->
+            <div class="form-group">
+              <label for="room-capacity-input">Guest Capacity *</label>
+              <input type="number" id="room-capacity-input" class="input-control" placeholder="e.g. 2" min="1" max="10" value="2" required>
+            </div>
+
+            <!-- Floor -->
+            <div class="form-group">
+              <label for="room-floor-input">Floor Level *</label>
+              <select id="room-floor-input" class="input-control" required>
+                <option value="Floor 1">Floor 1</option>
+                <option value="Floor 2">Floor 2</option>
+                <option value="Floor 3">Floor 3</option>
+                <option value="Floor 4">Floor 4</option>
+                <option value="Floor 5">Floor 5</option>
+                <option value="Penthouse">Penthouse</option>
+              </select>
+            </div>
+
+            <!-- Room Status -->
+            <div class="form-group">
+              <label for="room-status-input">Room Status *</label>
+              <select id="room-status-input" class="input-control" required>
+                <option value="Available">Available</option>
+                <option value="Occupied">Occupied</option>
+                <option value="Reserved">Reserved</option>
+                <option value="Maintenance">Maintenance</option>
+              </select>
+            </div>
+
+            <!-- Bed Type -->
+            <div class="form-group">
+              <label for="room-bed-input">Bedding Configuration</label>
+              <select id="room-bed-input" class="input-control">
+                <option value="Double Bed">Double Bed</option>
+                <option value="King Bed">King Bed</option>
+                <option value="Queen Bed">Queen Bed</option>
+                <option value="Twin Bed">Twin Bed</option>
+                <option value="2 King Beds">2 King Beds</option>
+              </select>
+            </div>
+
+            <!-- AI Demand Score -->
+            <div class="form-group">
+              <label for="room-demand-input">AI Demand Score (0.8 – 2.0)</label>
+              <input type="number" id="room-demand-input" class="input-control" placeholder="1.0" min="0.8" max="2.0" step="0.05" value="1.15">
+            </div>
+
+            <!-- Amenities -->
+            <div class="form-group modal-form-full">
+              <label>Amenities</label>
+              <div class="amenities-checkbox-grid">
+                <label class="amenity-checkbox-label">
+                  <input type="checkbox" class="room-amenity-cb" value="Wi-Fi" checked> Wi-Fi
+                </label>
+                <label class="amenity-checkbox-label">
+                  <input type="checkbox" class="room-amenity-cb" value="AC" checked> Air Conditioning
+                </label>
+                <label class="amenity-checkbox-label">
+                  <input type="checkbox" class="room-amenity-cb" value="TV" checked> Smart TV
+                </label>
+                <label class="amenity-checkbox-label">
+                  <input type="checkbox" class="room-amenity-cb" value="Mini Bar"> Mini Bar
+                </label>
+                <label class="amenity-checkbox-label">
+                  <input type="checkbox" class="room-amenity-cb" value="Balcony"> Private Balcony
+                </label>
+                <label class="amenity-checkbox-label">
+                  <input type="checkbox" class="room-amenity-cb" value="Jacuzzi"> Jacuzzi Tub
+                </label>
+              </div>
+            </div>
+
+            <!-- Description -->
+            <div class="form-group modal-form-full">
+              <label for="room-desc-input">Room Description</label>
+              <textarea id="room-desc-input" class="input-control" rows="2" placeholder="Brief room overview and guest highlights..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-navy btn-sm" id="btn-cancel-room-modal">Cancel</button>
+          <button type="submit" class="btn btn-gold btn-sm" id="btn-save-room-submit">
+            <i class="fa-solid fa-floppy-disk"></i> <span>Save to MySQL</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Inline Helper Scripts -->
+  <script>
+    function showModuleInfo(e, title, message) {
+      if (e) e.preventDefault();
+      if (window.showToast) {
+        window.showToast(title, message, 'info');
+      }
+    }
+
+    function showBookingModulePlaceholder(e) {
+      if (e) e.preventDefault();
+      const el = document.getElementById('recent-bookings-section');
+      if (el) {
+        el.scrollIntoView({ behavior: 'smooth' });
+      }
+    }
+
+    function showGuestModulePlaceholder(e) {
+      if (e) e.preventDefault();
+      if (window.showToast) {
+        window.showToast(
+          'Guest Directory',
+          'Guest profiles are stored in the MySQL guests table.',
+          'info'
+        );
+      }
+    }
+  </script>
+
+  <!-- Bootstrap 5 JS & Application Scripts -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/dashboard.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+</body>
+</html>

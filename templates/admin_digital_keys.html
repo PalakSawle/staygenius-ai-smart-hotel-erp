@@ -1,0 +1,864 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="StayGenius AI Hotel ERP - Digital Room Key Management & Smart Door Lock Control.">
+  <title>Digital Room Keys &bull; Smart Door Locks | StayGenius AI</title>
+
+  <!-- Bootstrap 5 CSS & Font Awesome Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <!-- Core & Dashboard Stylesheets -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+
+  <style>
+    :root {
+      --primary-navy: #142D4E;
+      --gold-accent: #D6A85F;
+      --gold-light: #F4E4C1;
+      --emerald: #10B981;
+      --amber: #F59E0B;
+      --rose: #EF4444;
+    }
+
+    .room-door-card {
+      background: #FFFFFF;
+      border: 1px solid #E2E8F0;
+      border-radius: 14px;
+      padding: 16px;
+      transition: all 0.25s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .room-door-card:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(0, 0, 0, 0.08);
+      border-color: var(--gold-accent);
+    }
+
+    .room-door-card.unlocked-pulse {
+      border: 2px solid var(--amber);
+      background: #FFFBEB;
+      box-shadow: 0 0 15px rgba(245, 158, 11, 0.25);
+    }
+
+    .door-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    .door-badge.locked {
+      background: #ECFDF5;
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+    }
+
+    .door-badge.unlocked {
+      background: #FEF3C7;
+      color: #92400E;
+      border: 1px solid #FDE68A;
+      animation: pulseAlert 1.5s infinite alternate;
+    }
+
+    @keyframes pulseAlert {
+      from { transform: scale(1); }
+      to { transform: scale(1.04); }
+    }
+
+    .door-grid-container {
+      max-height: 480px;
+      overflow-y: auto;
+      padding-right: 6px;
+    }
+
+    .placard-preview-box {
+      background: linear-gradient(135deg, #0B172B 0%, #142D4E 100%);
+      border: 2px solid var(--gold-accent);
+      border-radius: 18px;
+      padding: 32px 24px;
+      color: #FFFFFF;
+      text-align: center;
+      max-width: 320px;
+      margin: 0 auto;
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.4);
+    }
+
+    .badge-revoked {
+      background: #FEE2E2;
+      color: #991B1B;
+      border: 1px solid #FECACA;
+      font-weight: 700;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .badge-active {
+      background: #ECFDF5;
+      color: #065F46;
+      border: 1px solid #A7F3D0;
+      font-weight: 700;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .badge-expired {
+      background: #F1F5F9;
+      color: #475569;
+      border: 1px solid #CBD5E1;
+      font-weight: 700;
+      font-size: 0.72rem;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .tab-pills-filter {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+
+    .filter-btn {
+      border: 1px solid #CBD5E1;
+      background: #FFFFFF;
+      color: #475569;
+      border-radius: 20px;
+      padding: 5px 14px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .filter-btn.active, .filter-btn:hover {
+      background: var(--primary-navy);
+      color: #FFFFFF;
+      border-color: var(--primary-navy);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- ==========================================================================
+         SIDEBAR NAVIGATION
+         ========================================================================== -->
+    <aside class="sidebar" id="admin-sidebar">
+      <div class="sidebar-header">
+        <a href="{{ url_for('home') }}" class="sidebar-brand">
+          <div class="sidebar-logo-icon">
+            <i class="fa-solid fa-hotel"></i>
+          </div>
+          <div>
+            <div class="sidebar-brand-name">StayGenius <span>AI</span></div>
+            <span class="sidebar-badge">Hotel ERP Portal</span>
+          </div>
+        </a>
+        <button class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close sidebar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="sidebar-nav-container">
+        <div class="nav-section-title">Core Operations</div>
+        <ul class="sidebar-menu">
+          <li class="sidebar-item">
+            <a href="{{ url_for('dashboard') }}">
+              <i class="fa-solid fa-gauge-high"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('rooms') }}">
+              <i class="fa-solid fa-door-open"></i>
+              <span>Room Management</span>
+              <span class="tag-pill">MySQL</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('housekeeping') }}">
+              <i class="fa-solid fa-broom"></i>
+              <span>Smart Housekeeping</span>
+              <span class="tag-pill ai-live">Live</span>
+            </a>
+          </li>
+          <li class="sidebar-item active">
+            <a href="{{ url_for('admin_digital_keys') }}">
+              <i class="fa-solid fa-key"></i>
+              <span>Digital Room Keys</span>
+              <span class="tag-pill ai-live">Smart Lock</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('dashboard') }}#recent-bookings-section">
+              <i class="fa-solid fa-calendar-check"></i>
+              <span>Booking Management</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('guests') }}">
+              <i class="fa-solid fa-users"></i>
+              <span>Guest Directory</span>
+              <span class="tag-pill">Live</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="nav-section-title">Intelligence Modules</div>
+        <ul class="sidebar-menu">
+          <li class="sidebar-item">
+            <a href="{{ url_for('dynamic_pricing') }}">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>Dynamic Pricing</span>
+              <span class="tag-pill ai-live">AI Live</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('analytics') }}">
+              <i class="fa-solid fa-chart-line"></i>
+              <span>Analytics &amp; Reports</span>
+              <span class="tag-pill ai-live">Live</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="#" onclick="showSettingsNotice(event)">
+              <i class="fa-solid fa-gear"></i>
+              <span>Settings</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user-box">
+          <div class="sidebar-user-avatar">AU</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name">Admin User</div>
+            <div class="sidebar-user-role">General Manager &amp; ERP Admin</div>
+          </div>
+        </div>
+        <a href="{{ url_for('login') }}" class="btn-sidebar-logout" style="text-decoration: none;">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          <span>Logout Portal</span>
+        </a>
+      </div>
+    </aside>
+
+    <!-- ==========================================================================
+         MAIN CONTENT SHELL
+         ========================================================================== -->
+    <div class="main-wrapper">
+      <header class="top-navbar">
+        <div class="top-nav-left">
+          <button class="menu-toggle-btn" id="menu-toggle-btn" aria-label="Toggle menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="top-search-bar">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="admin-search-input" placeholder="Search room number, guest, token preview...">
+          </div>
+        </div>
+
+        <div class="top-nav-right">
+          <a href="{{ url_for('guest_login') }}" target="_blank" class="btn btn-outline-navy btn-sm" title="Open Guest Mobile Portal in new tab">
+            <i class="fa-solid fa-mobile-screen-button"></i> Guest Keycard App
+          </a>
+          <a href="{{ url_for('rooms') }}" class="btn btn-outline-navy btn-sm">
+            <i class="fa-solid fa-door-open"></i> Room Inventory
+          </a>
+          <div class="admin-profile-chip">
+            <div class="chip-avatar">AU</div>
+            <div class="chip-details">
+              <div class="chip-name">Admin User</div>
+              <div class="chip-role">Hotel General Manager</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <!-- Page Header -->
+        <div class="dashboard-page-header">
+          <div class="header-greeting">
+            <h1><i class="fa-solid fa-key text-gold"></i> Digital Room Keys &amp; Smart Door Lock System</h1>
+            <p>
+              Hardware-ready access management with high-fidelity software simulation.
+              Assign contactless digital keys to checked-in guests, monitor 30 room door states, and audit unlock attempts.
+            </p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-outline-navy btn-sm" onclick="window.location.reload()">
+              <i class="fa-solid fa-arrows-rotate"></i> Refresh Matrix
+            </button>
+            <button type="button" class="btn btn-outline-navy btn-sm" data-bs-toggle="modal" data-bs-target="#doorPlacardModal">
+              <i class="fa-solid fa-qrcode"></i> Print Room QR Placards
+            </button>
+            <button type="button" class="btn btn-gold btn-sm" data-bs-toggle="modal" data-bs-target="#generateKeyModal">
+              <i class="fa-solid fa-plus"></i> Issue Digital Key
+            </button>
+          </div>
+        </div>
+
+        <!-- System Driver Status Bar -->
+        <div class="db-status-bar mb-4">
+          <div class="db-status-info">
+            <div class="db-status-pill connected">
+              <span class="status-pulse-dot"></span>
+              <span>Hardware Service: Software Simulation Driver (v1.0 Active) &bull; ESP32 IoT Ready</span>
+            </div>
+            <span class="db-meta-item">
+              <i class="fa-regular fa-clock"></i> Auto-Relock Timeout:
+              <strong>5.0 Seconds</strong>
+            </span>
+            <span class="db-meta-item">
+              <i class="fa-solid fa-shield-halved"></i> Audit Logging:
+              <strong>100% MySQL Recorded</strong>
+            </span>
+          </div>
+        </div>
+
+        <!-- 6 KPI Metric Cards -->
+        <div class="row g-3 mb-4">
+          <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card h-100">
+              <div class="stat-card-top">
+                <span class="stat-card-label">Total Keys</span>
+                <div class="stat-icon-wrap navy"><i class="fa-solid fa-key"></i></div>
+              </div>
+              <div class="stat-card-value" id="kpi-total-keys">{{ stats.total_keys }}</div>
+              <div class="stat-card-trend neutral">All-Time Issued</div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card h-100">
+              <div class="stat-card-top">
+                <span class="stat-card-label">Active Keys</span>
+                <div class="stat-icon-wrap" style="background: rgba(16, 185, 129, 0.15); color: #059669;"><i class="fa-solid fa-circle-check"></i></div>
+              </div>
+              <div class="stat-card-value text-success" id="kpi-active-keys">{{ stats.active_keys }}</div>
+              <div class="stat-card-trend neutral">Current Valid Keys</div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card h-100">
+              <div class="stat-card-top">
+                <span class="stat-card-label">Revoked Keys</span>
+                <div class="stat-icon-wrap" style="background: rgba(239, 68, 68, 0.15); color: #DC2626;"><i class="fa-solid fa-ban"></i></div>
+              </div>
+              <div class="stat-card-value text-danger" id="kpi-revoked-keys">{{ stats.revoked_keys }}</div>
+              <div class="stat-card-trend neutral">Security Terminated</div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card h-100">
+              <div class="stat-card-top">
+                <span class="stat-card-label">Access Attempts</span>
+                <div class="stat-icon-wrap blue"><i class="fa-solid fa-fingerprint"></i></div>
+              </div>
+              <div class="stat-card-value text-primary" id="kpi-total-attempts">{{ stats.total_attempts }}</div>
+              <div class="stat-card-trend neutral">Door Sensor Events</div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card h-100">
+              <div class="stat-card-top">
+                <span class="stat-card-label">Access Granted</span>
+                <div class="stat-icon-wrap" style="background: rgba(16, 185, 129, 0.15); color: #059669;"><i class="fa-solid fa-lock-open"></i></div>
+              </div>
+              <div class="stat-card-value text-success" id="kpi-granted-attempts">{{ stats.granted_attempts }}</div>
+              <div class="stat-card-trend neutral">Authorized Unlocks</div>
+            </div>
+          </div>
+
+          <div class="col-6 col-md-4 col-xl-2">
+            <div class="stat-card h-100">
+              <div class="stat-card-top">
+                <span class="stat-card-label">Access Denied</span>
+                <div class="stat-icon-wrap" style="background: rgba(239, 68, 68, 0.15); color: #DC2626;"><i class="fa-solid fa-shield-xmark"></i></div>
+              </div>
+              <div class="stat-card-value text-danger" id="kpi-denied-attempts">{{ stats.denied_attempts }}</div>
+              <div class="stat-card-trend neutral">Security Intercepts</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 1: LIVE 30-ROOM DOOR MONITOR MATRIX -->
+        <div class="card shadow-sm border-0 mb-4" style="border-radius: 16px;">
+          <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2" style="border-bottom: 1px solid #E2E8F0; border-radius: 16px 16px 0 0;">
+            <div>
+              <h5 class="mb-0 fw-bold" style="color: var(--primary-navy);">
+                <i class="fa-solid fa-table-cells text-gold me-2"></i> Live 30-Room Door Status Matrix
+              </h5>
+              <div style="font-size: 0.8rem; color: #64748B;">
+                Real-time electronic lock state monitor with instant manual emergency override
+              </div>
+            </div>
+            <div class="tab-pills-filter mb-0">
+              <button class="filter-btn active" onclick="filterDoors('all', this)">All (30)</button>
+              <button class="filter-btn" onclick="filterDoors('unlocked', this)">Unlocked Only</button>
+              <button class="filter-btn" onclick="filterDoors('locked', this)">Locked Only</button>
+            </div>
+          </div>
+          <div class="card-body p-3">
+            <div class="door-grid-container">
+              <div class="row g-2" id="door-cards-row">
+                {% for door in doors %}
+                  <div class="col-6 col-sm-4 col-md-3 col-xl-2 door-col-item" data-status="{{ door.door_status|lower }}" data-room="{{ door.number }}">
+                    <div class="room-door-card {{ 'unlocked-pulse' if door.door_status == 'UNLOCKED' else '' }}" id="card-room-{{ door.id }}">
+                      <div class="d-flex justify-content-between align-items-start mb-2">
+                        <span class="fw-bold fs-6" style="color: var(--primary-navy);">Room {{ door.number }}</span>
+                        <span class="door-badge {{ 'unlocked' if door.door_status == 'UNLOCKED' else 'locked' }}" id="badge-room-{{ door.id }}">
+                          <i class="fa-solid {{ 'fa-lock-open' if door.door_status == 'UNLOCKED' else 'fa-lock' }}"></i>
+                          <span>{{ door.door_status }}</span>
+                        </span>
+                      </div>
+                      <div style="font-size: 0.75rem; color: #64748B;" class="text-truncate">{{ door.type }}</div>
+                      <div class="mt-2 pt-2 border-top d-flex justify-content-between align-items-center">
+                        <span style="font-size: 0.7rem; color: #94A3B8;">{{ door.room_status }}</span>
+                        {% if door.door_status == 'UNLOCKED' %}
+                          <button class="btn btn-outline-danger btn-xs py-0 px-2" style="font-size: 0.7rem;" onclick="adminToggleDoor({{ door.id }}, '{{ door.number }}', 'lock')">
+                            Force Lock
+                          </button>
+                        {% else %}
+                          <button class="btn btn-outline-primary btn-xs py-0 px-2" style="font-size: 0.7rem;" onclick="adminToggleDoor({{ door.id }}, '{{ door.number }}', 'unlock')">
+                            Pulse 10s
+                          </button>
+                        {% endif %}
+                      </div>
+                    </div>
+                  </div>
+                {% endfor %}
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- SECTION 2: MASTER DIGITAL KEYS REGISTRY TABLE -->
+        <div class="card shadow-sm border-0 mb-4" style="border-radius: 16px;">
+          <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2" style="border-bottom: 1px solid #E2E8F0;">
+            <div>
+              <h5 class="mb-0 fw-bold" style="color: var(--primary-navy);">
+                <i class="fa-solid fa-id-card-clip text-gold me-2"></i> Master Digital Room Keys Registry
+              </h5>
+              <div style="font-size: 0.8rem; color: #64748B;">
+                Cryptographically bound access tokens issued to hotel guests
+              </div>
+            </div>
+            <div>
+              <span class="badge bg-light text-dark border">Showing {{ keys|length }} Records</span>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="keys-table" style="font-size: 0.86rem;">
+              <thead class="table-light">
+                <tr>
+                  <th>Key ID</th>
+                  <th>Guest Information</th>
+                  <th>Booking Ref</th>
+                  <th>Room #</th>
+                  <th>Token Preview</th>
+                  <th>Activation</th>
+                  <th>Expiry Window</th>
+                  <th>Status</th>
+                  <th class="text-end">Actions</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% if keys %}
+                  {% for k in keys %}
+                    <tr>
+                      <td class="fw-bold">#{{ k.id }}</td>
+                      <td>
+                        <div class="fw-bold" style="color: var(--primary-navy);">{{ k.guest_name }}</div>
+                        <div style="font-size: 0.75rem; color: #64748B;">{{ k.guest_email }}</div>
+                      </td>
+                      <td>
+                        <span class="badge bg-light text-dark border font-monospace">{{ k.booking_code }}</span>
+                      </td>
+                      <td>
+                        <strong class="text-primary">Room {{ k.room_number }}</strong>
+                        <div style="font-size: 0.72rem; color: #64748B;">{{ k.room_type or 'Deluxe' }}</div>
+                      </td>
+                      <td>
+                        <code class="px-2 py-1 rounded bg-light border text-dark font-monospace" style="font-size: 0.78rem;">{{ k.raw_key_preview }}</code>
+                      </td>
+                      <td style="font-size: 0.8rem; color: #475569;">{{ k.activation_time }}</td>
+                      <td style="font-size: 0.8rem; color: #475569;">{{ k.expiry_time }}</td>
+                      <td>
+                        {% if k.status == 'active' %}
+                          <span class="badge-active"><i class="fa-solid fa-circle-check"></i> Active</span>
+                        {% elif k.status == 'revoked' %}
+                          <span class="badge-revoked"><i class="fa-solid fa-ban"></i> Revoked</span>
+                        {% else %}
+                          <span class="badge-expired"><i class="fa-solid fa-clock"></i> Expired</span>
+                        {% endif %}
+                      </td>
+                      <td class="text-end">
+                        {% if k.status == 'active' %}
+                          <button class="btn btn-outline-danger btn-sm py-1 px-2" style="font-size: 0.76rem;" onclick="adminRevokeKey({{ k.id }}, '{{ k.guest_name }}', '{{ k.room_number }}')">
+                            <i class="fa-solid fa-ban me-1"></i> Revoke
+                          </button>
+                        {% else %}
+                          <span style="font-size: 0.75rem; color: #94A3B8;">No Action</span>
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr>
+                    <td colspan="9" class="text-center py-4 text-muted">
+                      No digital keys issued yet. Click "Issue Digital Key" to generate a key for checked-in guests.
+                    </td>
+                  </tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- SECTION 3: DOOR ACCESS AUDIT LOGS -->
+        <div class="card shadow-sm border-0 mb-4" style="border-radius: 16px;">
+          <div class="card-header bg-white py-3 d-flex flex-wrap justify-content-between align-items-center gap-2" style="border-bottom: 1px solid #E2E8F0;">
+            <div>
+              <h5 class="mb-0 fw-bold" style="color: var(--primary-navy);">
+                <i class="fa-solid fa-clipboard-check text-gold me-2"></i> Real-Time Door Access Audit Logs
+              </h5>
+              <div style="font-size: 0.8rem; color: #64748B;">
+                Complete security event stream capturing authorized entries and blocked attempts
+              </div>
+            </div>
+            <div>
+              <span class="badge bg-light text-dark border">Latest {{ logs|length }} Events</span>
+            </div>
+          </div>
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="logs-table" style="font-size: 0.84rem;">
+              <thead class="table-light">
+                <tr>
+                  <th>Event ID</th>
+                  <th>Timestamp</th>
+                  <th>Guest / Subject</th>
+                  <th>Booking Code</th>
+                  <th>Room Target</th>
+                  <th>Access Method</th>
+                  <th>Result</th>
+                  <th>Security Reason / Details</th>
+                </tr>
+              </thead>
+              <tbody>
+                {% if logs %}
+                  {% for l in logs %}
+                    <tr>
+                      <td class="font-monospace text-muted">#{{ l.id }}</td>
+                      <td class="font-monospace" style="font-size: 0.78rem;">{{ l.access_time }}</td>
+                      <td class="fw-bold">{{ l.guest_name or 'Unknown / Guest' }}</td>
+                      <td><span class="badge bg-light text-dark border">{{ l.booking_code or 'N/A' }}</span></td>
+                      <td><strong>Room {{ l.room_number or '-' }}</strong></td>
+                      <td><span class="badge bg-light text-secondary border">{{ l.access_method or 'Mobile Dashboard' }}</span></td>
+                      <td>
+                        {% if l.access_status == 'Granted' %}
+                          <span class="badge bg-success-subtle text-success border border-success-subtle fw-bold">
+                            <i class="fa-solid fa-check me-1"></i> Granted
+                          </span>
+                        {% else %}
+                          <span class="badge bg-danger-subtle text-danger border border-danger-subtle fw-bold">
+                            <i class="fa-solid fa-xmark me-1"></i> Denied
+                          </span>
+                        {% endif %}
+                      </td>
+                      <td>
+                        {% if l.failure_reason %}
+                          <span class="text-danger" style="font-size: 0.8rem;"><i class="fa-solid fa-triangle-exclamation me-1"></i> {{ l.failure_reason }}</span>
+                        {% else %}
+                          <span class="text-success" style="font-size: 0.8rem;"><i class="fa-solid fa-circle-check me-1"></i> Solenoid relay pulse verified</span>
+                        {% endif %}
+                      </td>
+                    </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr>
+                    <td colspan="8" class="text-center py-4 text-muted">
+                      No door access logs recorded yet.
+                    </td>
+                  </tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+      </main>
+    </div>
+  </div>
+
+  <!-- MODAL 1: ISSUE DIGITAL KEY TO CHECKED-IN GUEST -->
+  <div class="modal fade" id="generateKeyModal" tabindex="-1" aria-labelledby="genKeyModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="genKeyModalLabel">
+            <i class="fa-solid fa-key text-gold me-2"></i> Issue Digital Room Key
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body py-4">
+          <p class="text-muted" style="font-size: 0.88rem; margin-bottom: 20px;">
+            Select any guest currently in <strong>Checked-In</strong> status to issue or refresh their cryptographic digital keycard.
+          </p>
+
+          <div class="mb-3">
+            <label class="form-label fw-bold" style="font-size: 0.85rem;">Select Checked-In Guest Reservation</label>
+            <select id="select-booking-key" class="form-select">
+              {% if eligible_bookings %}
+                {% for b in eligible_bookings %}
+                  <option value="{{ b.id }}">
+                    {{ b.booking_code }} &bull; {{ b.guest_name }} &bull; Room {{ b.room_number }} ({{ b.status }})
+                  </option>
+                {% endfor %}
+              {% else %}
+                <option value="" disabled selected>No checked-in bookings found.</option>
+              {% endif %}
+            </select>
+          </div>
+
+          <div class="alert alert-info py-2" style="font-size: 0.82rem;">
+            <i class="fa-solid fa-circle-info me-1"></i> Key is automatically bound to the guest's assigned room and expires at 2:00 PM on their checkout day.
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Cancel</button>
+          <button type="button" class="btn btn-gold btn-sm" onclick="submitGenerateKey()">
+            <i class="fa-solid fa-bolt me-1"></i> Issue Keycard Now
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: PRINT ROOM QR PLACARDS -->
+  <div class="modal fade" id="doorPlacardModal" tabindex="-1" aria-labelledby="placardModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title fw-bold" id="placardModalLabel">
+            <i class="fa-solid fa-qrcode text-gold me-2"></i> Room Door QR Access Placard
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body py-4 text-center">
+          <div class="mb-3 text-start">
+            <label class="form-label fw-bold" style="font-size: 0.85rem;">Select Room Number to Print Sign</label>
+            <select id="placard-room-select" class="form-select" onchange="updatePlacardPreview()">
+              {% for d in doors %}
+                <option value="{{ d.number }}">Room {{ d.number }} &bull; {{ d.type }}</option>
+              {% endfor %}
+            </select>
+          </div>
+
+          <!-- Printable Luxury Placard Preview -->
+          <div class="placard-preview-box" id="printable-placard">
+            <div style="font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.15em; color: var(--gold-accent); margin-bottom: 8px;">
+              StayGenius AI Luxury Hotel
+            </div>
+            <div style="font-family: 'Playfair Display', serif; font-size: 2.2rem; font-weight: 800; color: #FFFFFF;" id="placard-room-num">
+              ROOM 101
+            </div>
+            <div style="font-size: 0.8rem; color: #CBD5E1; margin-bottom: 20px;">
+              Smart Door Access &bull; Contactless
+            </div>
+
+            <div style="background: #FFFFFF; padding: 16px; border-radius: 12px; display: inline-block; margin-bottom: 16px;">
+              <i class="fa-solid fa-qrcode" style="font-size: 6rem; color: #0B172B;"></i>
+            </div>
+
+            <div style="font-size: 0.75rem; color: #94A3B8;">
+              Scan with StayGenius Guest App to Unlock
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-secondary btn-sm" data-bs-dismiss="modal">Close</button>
+          <button type="button" class="btn btn-primary btn-sm" onclick="window.print()">
+            <i class="fa-solid fa-print me-1"></i> Print Placard Sign
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Admin Interactive Scripts -->
+  <script>
+    // Settings Toast Notice
+    function showSettingsNotice(e) {
+      if (e) e.preventDefault();
+      if (window.showToast) {
+        window.showToast('System Settings', 'MySQL and smart lock parameters are configured in db_config.py and door_lock_service.py.', 'info');
+      } else {
+        alert('System Settings: MySQL and smart lock parameters are configured in db_config.py and door_lock_service.py.');
+      }
+    }
+
+    // Manual Emergency Override Toggle
+    async function adminToggleDoor(roomId, roomNumber, action) {
+      try {
+        const resp = await fetch("{{ url_for('admin_toggle_room_door') }}", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ room_id: roomId, room_number: roomNumber, action: action })
+        });
+        const res = await resp.json();
+        if (resp.ok && res.status === "success") {
+          const card = document.getElementById(`card-room-${roomId}`);
+          const badge = document.getElementById(`badge-room-${roomId}`);
+          if (action === "unlock") {
+            card.className = "room-door-card unlocked-pulse";
+            badge.className = "door-badge unlocked";
+            badge.innerHTML = `<i class="fa-solid fa-lock-open"></i><span>UNLOCKED</span>`;
+          } else {
+            card.className = "room-door-card";
+            badge.className = "door-badge locked";
+            badge.innerHTML = `<i class="fa-solid fa-lock"></i><span>LOCKED</span>`;
+          }
+        } else {
+          alert(res.message || "Failed to toggle door lock.");
+        }
+      } catch (err) {
+        alert("Error: " + err.message);
+      }
+    }
+
+    // Revoke Key
+    async function adminRevokeKey(keyId, guestName, roomNumber) {
+      if (!confirm(`Are you sure you want to REVOKE Digital Key #${keyId} for ${guestName} (Room ${roomNumber})?\n\nThis will immediately block all electronic door access.`)) {
+        return;
+      }
+
+      try {
+        const resp = await fetch("{{ url_for('admin_revoke_key') }}", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ key_id: keyId })
+        });
+        const res = await resp.json();
+        if (resp.ok && res.status === "success") {
+          alert(res.message);
+          window.location.reload();
+        } else {
+          alert(res.message || "Failed to revoke key.");
+        }
+      } catch (e) {
+        alert("Error: " + e.message);
+      }
+    }
+
+    // Issue New Key
+    async function submitGenerateKey() {
+      const select = document.getElementById('select-booking-key');
+      const bookingId = select.value;
+      if (!bookingId) {
+        alert("Please select a checked-in booking.");
+        return;
+      }
+
+      try {
+        const resp = await fetch("{{ url_for('admin_generate_key') }}", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ booking_id: bookingId })
+        });
+        const res = await resp.json();
+        if (resp.ok && res.status === "success") {
+          alert(res.message);
+          window.location.reload();
+        } else {
+          alert(res.message || "Failed to generate key.");
+        }
+      } catch (e) {
+        alert("Error: " + e.message);
+      }
+    }
+
+    // Filter Doors Matrix
+    function filterDoors(type, btn) {
+      document.querySelectorAll('.filter-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+
+      const items = document.querySelectorAll('.door-col-item');
+      items.forEach(item => {
+        const status = item.getAttribute('data-status');
+        if (type === 'all') {
+          item.style.display = '';
+        } else if (type === 'unlocked') {
+          item.style.display = (status === 'unlocked') ? '' : 'none';
+        } else if (type === 'locked') {
+          item.style.display = (status === 'locked') ? '' : 'none';
+        }
+      });
+    }
+
+    // Update Placard Sign Room Preview
+    function updatePlacardPreview() {
+      const roomNum = document.getElementById('placard-room-select').value;
+      document.getElementById('placard-room-num').innerText = "ROOM " + roomNum;
+    }
+
+    // Live matrix polling every 4 seconds
+    setInterval(async () => {
+      try {
+        const resp = await fetch("{{ url_for('api_admin_door_matrix') }}");
+        if (resp.ok) {
+          const data = await resp.json();
+          if (data.status === "success" && data.doors) {
+            data.doors.forEach(d => {
+              const card = document.getElementById(`card-room-${d.id}`);
+              const badge = document.getElementById(`badge-room-${d.id}`);
+              const col = card ? card.closest('.door-col-item') : null;
+              if (card && badge) {
+                if (d.door_status === "UNLOCKED") {
+                  card.className = "room-door-card unlocked-pulse";
+                  badge.className = "door-badge unlocked";
+                  badge.innerHTML = `<i class="fa-solid fa-lock-open"></i><span>UNLOCKED</span>`;
+                  if (col) col.setAttribute('data-status', 'unlocked');
+                } else {
+                  card.className = "room-door-card";
+                  badge.className = "door-badge locked";
+                  badge.innerHTML = `<i class="fa-solid fa-lock"></i><span>LOCKED</span>`;
+                  if (col) col.setAttribute('data-status', 'locked');
+                }
+              }
+            });
+            // Update KPIs
+            if (data.stats) {
+              document.getElementById('kpi-total-keys').innerText = data.stats.total_keys;
+              document.getElementById('kpi-active-keys').innerText = data.stats.active_keys;
+              document.getElementById('kpi-revoked-keys').innerText = data.stats.revoked_keys;
+              document.getElementById('kpi-total-attempts').innerText = data.stats.total_attempts;
+              document.getElementById('kpi-granted-attempts').innerText = data.stats.granted_attempts;
+              document.getElementById('kpi-denied-attempts').innerText = data.stats.denied_attempts;
+            }
+          }
+        }
+      } catch (e) {}
+    }, 4000);
+  </script>
+
+  <!-- Bootstrap 5 JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

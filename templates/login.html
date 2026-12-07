@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="Admin Login Portal - StayGenius AI Smart Hotel ERP.">
+  <title>Admin Portal Login | StayGenius AI</title>
+
+  <!-- Google Fonts & Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Core & Login Stylesheets -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/login.css') }}">
+</head>
+<body class="login-page-body">
+
+  <div class="login-split-container">
+    <!-- ==========================================================================
+         LEFT PANEL: LUXURY HOTEL BRAND SHOWCASE
+         ========================================================================== -->
+    <div class="login-showcase-panel">
+      <!-- Showcase Header with Logo -->
+      <div class="showcase-header">
+        <a href="{{ url_for('home') }}" class="showcase-brand">
+          <div class="showcase-brand-icon">
+            <i class="fa-solid fa-hotel"></i>
+          </div>
+          <div>
+            <div class="showcase-brand-title">StayGenius <span>AI</span></div>
+            <div class="showcase-brand-subtitle">Smart Hotel ERP System</div>
+          </div>
+        </a>
+      </div>
+
+      <!-- Showcase Body -->
+      <div class="showcase-body">
+        <div class="showcase-badge">
+          <i class="fa-solid fa-shield-halved"></i>
+          <span>Secure ERP Management Portal</span>
+        </div>
+
+        <h1 class="showcase-title">
+          <span class="showcase-title-white">Intelligent Management.</span>
+          <span class="showcase-title-gold">Unforgettable Guest Experiences.</span>
+        </h1>
+
+        <p class="showcase-desc">
+          Manage hotel reservations, room availability, guest check-ins, billing, payments, and revenue analytics through one intelligent hotel management platform.
+        </p>
+
+        <!-- Luxury Hotelier Testimonial -->
+        <div class="showcase-testimonial">
+          <div class="testimonial-stars">
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+            <i class="fa-solid fa-star"></i>
+          </div>
+          <p class="testimonial-quote">
+            "StayGenius AI modernized our front office workflows. Room turnover times decreased by 40% and our guest satisfaction scores reached an all-time high."
+          </p>
+          <div class="testimonial-author">
+            <img src="https://images.unsplash.com/photo-1534528741775-53994a69daeb?auto=format&fit=crop&w=120&q=80"
+                 alt="Victoria Sterling"
+                 class="author-avatar">
+            <div class="author-info">
+              <strong>Victoria Sterling</strong>
+              <span>Managing Director, The Grand Horizon Resort</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Showcase Footer Badges -->
+      <div class="showcase-footer">
+        <div class="showcase-pills">
+          <div class="showcase-pill-item">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>Real-time Room Sync</span>
+          </div>
+          <div class="showcase-pill-item">
+            <i class="fa-solid fa-circle-check"></i>
+            <span>Interactive Chart.js</span>
+          </div>
+        </div>
+        <span>Phase 1 Prototype</span>
+      </div>
+    </div>
+
+    <!-- ==========================================================================
+         RIGHT PANEL: LOGIN FORM
+         ========================================================================== -->
+    <div class="login-form-panel">
+      <div class="login-form-wrapper">
+        <!-- Back to Home Link -->
+        <div class="back-to-home-bar">
+          <a href="{{ url_for('home') }}" class="back-home-link">
+            <i class="fa-solid fa-arrow-left"></i>
+            <span>Back to Landing Page</span>
+          </a>
+        </div>
+
+        <div class="login-form-header">
+          <h2>Admin Portal Login</h2>
+          <p>Please enter your authorized credentials to access the ERP dashboard.</p>
+        </div>
+
+        <!-- 1-Click Auto-Fill Demo Credentials Helper Box -->
+        <div class="demo-helper-box">
+          <div class="demo-helper-info">
+            <strong><i class="fa-solid fa-key text-gold"></i> Demo Evaluation Access:</strong>
+            <div>Email: <span class="demo-credentials-tag">admin@staygenius.com</span></div>
+            <div>Password: <span class="demo-credentials-tag">Admin@123</span></div>
+          </div>
+          <button type="button" class="btn-autofill" id="btn-autofill-demo" title="Auto-fill demo credentials">
+            <i class="fa-solid fa-wand-magic-sparkles"></i> 1-Click Fill
+          </button>
+        </div>
+
+        <!-- Dynamic Alert Notification Box -->
+        <div class="alert-box" id="login-alert"></div>
+
+        <!-- Login Form -->
+        <form id="login-form" novalidate>
+          <!-- Email Input -->
+          <div class="form-group">
+            <label for="login-email">Administrator Email</label>
+            <div class="input-with-icon">
+              <input type="email"
+                     id="login-email"
+                     class="input-control"
+                     placeholder="admin@staygenius.com"
+                     autocomplete="email"
+                     required>
+              <i class="fa-solid fa-envelope input-icon-left"></i>
+            </div>
+          </div>
+
+          <!-- Password Input -->
+          <div class="form-group">
+            <label for="login-password">Password</label>
+            <div class="input-with-icon">
+              <input type="password"
+                     id="login-password"
+                     class="input-control"
+                     placeholder="Enter your password"
+                     autocomplete="current-password"
+                     required>
+              <i class="fa-solid fa-lock input-icon-left"></i>
+              <button type="button" class="password-toggle-btn" id="toggle-password-btn" aria-label="Toggle password visibility">
+                <i class="fa-solid fa-eye"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Remember Me & Forgot Password Row -->
+          <div class="form-options-row">
+            <label class="checkbox-label" for="remember-me">
+              <input type="checkbox" id="remember-me">
+              <span>Remember me</span>
+            </label>
+            <a href="#" class="forgot-password-link" id="forgot-password-link">Forgot password?</a>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" class="btn btn-primary btn-login-submit" id="login-submit-btn">
+            <span class="btn-text">
+              <i class="fa-solid fa-arrow-right-to-bracket"></i> Sign In to ERP Dashboard
+            </span>
+            <div class="btn-spinner"></div>
+          </button>
+        </form>
+
+        <div class="login-footer-note">
+          <p><i class="fa-solid fa-circle-info"></i> <strong>Prototype Phase 1 Notice:</strong> This frontend demonstrates the luxury UI and client authentication workflow. Future Phase 2 integrates Flask session tokens with MySQL bcrypt authentication.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       FORGOT PASSWORD SIMULATION MODAL
+       ========================================================================== -->
+  <div class="modal-overlay" id="forgot-password-modal">
+    <div class="modal-container" style="max-width: 480px;">
+      <div class="modal-header">
+        <h3 class="modal-title">Reset Administrator Password</h3>
+        <button class="modal-close-btn" id="close-forgot-modal" aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="forgot-password-form">
+        <div class="modal-body">
+          <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 20px;">
+            Enter your registered administrator email address. For this prototype, the recovery key is automatically verified.
+          </p>
+          <div class="form-group">
+            <label for="recovery-email">Admin Email</label>
+            <input type="email" id="recovery-email" class="input-control" value="admin@staygenius.com" required>
+          </div>
+          <div style="background: var(--bg-light); padding: 12px; border-radius: var(--radius-md); font-size: 0.82rem; border-left: 3px solid var(--accent-gold);">
+            <strong>Demo Key Reminder:</strong> Default password is <code style="color:var(--secondary-blue);">Admin@123</code>.
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-navy btn-sm modal-close-btn">Cancel</button>
+          <button type="submit" class="btn btn-gold btn-sm">Simulate Reset Link</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- JavaScript Files -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/login.js') }}"></script>
+</body>
+</html>

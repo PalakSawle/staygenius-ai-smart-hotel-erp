@@ -1,0 +1,378 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="StayGenius AI - Phase 2 Machine Learning Dynamic Pricing Engine powered by Pandas, Scikit-Learn, and MySQL.">
+  <title>AI Dynamic Pricing Engine | StayGenius AI</title>
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Core & Dashboard Stylesheets -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+  <!-- Chart.js CDN -->
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- ==========================================================================
+         SIDEBAR NAVIGATION
+         ========================================================================== -->
+    <aside class="sidebar" id="admin-sidebar">
+      <div class="sidebar-header">
+        <a href="{{ url_for('home') }}" class="sidebar-brand">
+          <div class="sidebar-logo-icon">
+            <i class="fa-solid fa-hotel"></i>
+          </div>
+          <div>
+            <div class="sidebar-brand-name">StayGenius <span>AI</span></div>
+            <span class="sidebar-badge">Hotel ERP Portal</span>
+          </div>
+        </a>
+        <button class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close sidebar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="sidebar-nav-container">
+        <div class="nav-section-title">Core Operations</div>
+        <ul class="sidebar-menu">
+          <li class="sidebar-item">
+            <a href="{{ url_for('dashboard') }}">
+              <i class="fa-solid fa-gauge-high"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('rooms') }}">
+              <i class="fa-solid fa-door-open"></i>
+              <span>Room Management</span>
+              <span class="tag-pill">MySQL</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('housekeeping') }}">
+              <i class="fa-solid fa-broom"></i>
+              <span>Smart Housekeeping</span>
+              <span class="tag-pill ai-live">Live</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('admin_digital_keys') }}">
+              <i class="fa-solid fa-key"></i>
+              <span>Digital Room Keys</span>
+              <span class="tag-pill ai-live">Smart Lock</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('dashboard') }}#recent-bookings-section">
+              <i class="fa-solid fa-calendar-check"></i>
+              <span>Booking Management</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('guests') }}">
+              <i class="fa-solid fa-users"></i>
+              <span>Guest Directory</span>
+              <span class="tag-pill">Live</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="nav-section-title">Intelligence Modules</div>
+        <ul class="sidebar-menu">
+          <li class="sidebar-item active">
+            <a href="{{ url_for('dynamic_pricing') }}">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>Dynamic Pricing</span>
+              <span class="tag-pill ai-live">AI Live</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('analytics') }}">
+              <i class="fa-solid fa-chart-line"></i>
+              <span>Analytics &amp; Reports</span>
+              <span class="tag-pill ai-live">Live</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="#" onclick="showInfoToast(event, 'System Settings', 'MySQL and ML model parameters are configured in db_config.py and app.py.')">
+              <i class="fa-solid fa-gear"></i>
+              <span>Settings</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user-box">
+          <div class="sidebar-user-avatar" id="sidebar-avatar-initials">AU</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name" id="sidebar-user-name">Admin User</div>
+            <div class="sidebar-user-role" id="sidebar-user-role">General Manager & ERP Admin</div>
+          </div>
+        </div>
+        <button class="btn-sidebar-logout" aria-label="Sign out">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          <span>Logout Portal</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==========================================================================
+         MAIN CONTENT SHELL
+         ========================================================================== -->
+    <div class="main-wrapper">
+      <header class="top-navbar">
+        <div class="top-nav-left">
+          <button class="menu-toggle-btn" id="menu-toggle-btn" aria-label="Toggle menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="top-search-bar">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="pricing-search-input" placeholder="Filter rooms by number, type, status...">
+          </div>
+        </div>
+
+        <div class="top-nav-right">
+          <a href="{{ url_for('dashboard') }}" class="btn btn-outline-navy btn-sm">
+            <i class="fa-solid fa-gauge-high"></i> Dashboard
+          </a>
+          <a href="{{ url_for('rooms') }}" class="btn btn-outline-navy btn-sm">
+            <i class="fa-solid fa-door-open"></i> Rooms
+          </a>
+          <div class="admin-profile-chip" title="Active Admin Session">
+            <div class="chip-avatar" id="top-avatar-initials">AU</div>
+            <div class="chip-details">
+              <div class="chip-name" id="top-admin-name">Admin User</div>
+              <div class="chip-role" id="top-admin-role">Hotel General Manager</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <!-- Page Header -->
+        <div class="dashboard-page-header">
+          <div class="header-greeting">
+            <h1><i class="fa-solid fa-wand-magic-sparkles text-gold"></i> AI Dynamic Pricing Engine</h1>
+            <p>
+              Real-time room rate optimization powered by <strong>Pandas</strong> &amp; <strong>Scikit-Learn LinearRegression</strong> synced directly with MySQL.
+            </p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-gold btn-sm" id="btn-recalculate-pricing">
+              <i class="fa-solid fa-bolt"></i> <span>Recalculate AI Prices</span>
+            </button>
+            <a href="{{ url_for('rooms') }}" class="btn btn-outline-navy btn-sm">
+              <i class="fa-solid fa-door-open"></i> View Room Cards
+            </a>
+          </div>
+        </div>
+
+        <!-- ML Engine & MySQL Sync Status Bar -->
+        <div class="db-status-bar" id="pricing-status-bar">
+          <div class="db-status-info">
+            <div class="db-status-pill" id="pricing-db-pill">
+              <span class="status-pulse-dot"></span>
+              <span id="pricing-engine-status">Loading ML Pricing Model...</span>
+            </div>
+            <span class="db-meta-item">
+              <i class="fa-solid fa-brain"></i> Model: <strong id="ml-model-name">Scikit-Learn LinearRegression</strong>
+            </span>
+            <span class="db-meta-item">
+              <i class="fa-solid fa-bullseye"></i> Fit Score (R²): <strong id="ml-model-r2">--</strong>
+            </span>
+            <span class="db-meta-item">
+              <i class="fa-regular fa-clock"></i> Last Calculated: <strong id="ml-last-calculated">Checking...</strong>
+            </span>
+          </div>
+        </div>
+
+        <!-- Connection Error Alert -->
+        <div class="db-connection-alert" id="pricing-error-alert" style="display: none;">
+          <div class="alert-icon-box">
+            <i class="fa-solid fa-triangle-exclamation"></i>
+          </div>
+          <div class="alert-content">
+            <strong>MySQL Database Connection Required:</strong>
+            <p id="pricing-error-text">Unable to reach MySQL database to compute dynamic prices.</p>
+          </div>
+        </div>
+
+        <!-- 4 AI Pricing KPI Cards -->
+        <div class="stats-grid">
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <span class="stat-card-label">Avg Dynamic Surge</span>
+              <div class="stat-icon-wrap gold">
+                <i class="fa-solid fa-arrow-trend-up"></i>
+              </div>
+            </div>
+            <div class="stat-card-value text-gold" id="kpi-avg-surge">--</div>
+            <div class="stat-card-trend up" id="kpi-surging-rooms">
+              <i class="fa-solid fa-fire"></i> Calculating live surge rooms...
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <span class="stat-card-label">Daily AI Revenue Lift</span>
+              <div class="stat-icon-wrap emerald">
+                <i class="fa-solid fa-indian-rupee-sign"></i>
+              </div>
+            </div>
+            <div class="stat-card-value" id="kpi-daily-lift">--</div>
+            <div class="stat-card-trend up" id="kpi-revenue-compare">
+              <i class="fa-solid fa-coins"></i> Dynamic vs Base Daily Inventory
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <span class="stat-card-label">Live Occupancy Factor</span>
+              <div class="stat-icon-wrap blue">
+                <i class="fa-solid fa-chart-pie"></i>
+              </div>
+            </div>
+            <div class="stat-card-value" id="kpi-occupancy-rate">--</div>
+            <div class="stat-card-trend neutral">
+              <i class="fa-solid fa-database"></i> Live MySQL Occupancy Input
+            </div>
+          </div>
+
+          <div class="stat-card">
+            <div class="stat-card-top">
+              <span class="stat-card-label">Avg Demand Score</span>
+              <div class="stat-icon-wrap purple">
+                <i class="fa-solid fa-gauge-high"></i>
+              </div>
+            </div>
+            <div class="stat-card-value" id="kpi-avg-demand">--</div>
+            <div class="stat-card-trend neutral">
+              <i class="fa-solid fa-sliders"></i> Scale: 0.80 (Low) – 2.00 (Peak)
+            </div>
+          </div>
+        </div>
+
+        <!-- Chart + ML Model Feature Transparency -->
+        <div class="charts-grid">
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div class="chart-title-group">
+                <h3>Base Price vs AI Dynamic Price by Room Category</h3>
+                <p>Live comparison of static base tariffs against Scikit-Learn optimized rates (₹ INR)</p>
+              </div>
+              <span class="badge badge-gold"><i class="fa-solid fa-wand-magic-sparkles"></i> ML Optimized</span>
+            </div>
+            <div class="chart-canvas-container">
+              <canvas id="pricingComparisonChart"></canvas>
+            </div>
+          </div>
+
+          <div class="occupancy-widget-card">
+            <h3>ML Regression Weights</h3>
+            <p>Live feature coefficients learned by <code>LinearRegression</code> predicting each room's price multiplier.</p>
+            <div class="ml-coef-list" id="ml-coef-list">
+              <div class="ml-coef-item">
+                <span>Demand Score Weight</span>
+                <strong id="coef-demand">--</strong>
+              </div>
+              <div class="ml-coef-item">
+                <span>Occupancy Rate Weight</span>
+                <strong id="coef-occupancy">--</strong>
+              </div>
+              <div class="ml-coef-item">
+                <span>Room Category Tier Weight</span>
+                <strong id="coef-tier">--</strong>
+              </div>
+              <div class="ml-coef-item">
+                <span>Status Pressure Weight</span>
+                <strong id="coef-status">--</strong>
+              </div>
+              <div class="ml-coef-item">
+                <span>Model Intercept</span>
+                <strong id="coef-intercept">--</strong>
+              </div>
+            </div>
+            <div class="quick-action-box" style="margin-top: 18px;">
+              <h5>Interactive AI Simulation</h5>
+              <p style="font-size: 0.78rem; margin-bottom: 10px;">
+                Adjust any room's <strong>Demand Score</strong> below and click <strong>Apply</strong> to immediately re-run Scikit-Learn and persist the new dynamic price to MySQL.
+              </p>
+            </div>
+          </div>
+        </div>
+
+        <!-- Live Room-by-Room Dynamic Pricing Matrix Table -->
+        <div class="dashboard-table-card">
+          <div class="table-card-header">
+            <div>
+              <h3>Live Room-by-Room AI Pricing Matrix (MySQL Synced)</h3>
+              <p style="font-size: 0.8rem; color: var(--text-muted); margin-top: 2px;">
+                Real-time <code>base_price</code>, <code>demand_score</code>, ML multiplier, and persisted <code>current_price</code> for every room.
+              </p>
+            </div>
+            <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+              <select id="pricing-type-filter" class="filter-select" style="padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 0.82rem;">
+                <option value="All">All Categories</option>
+                <option value="Standard">Standard</option>
+                <option value="Deluxe">Deluxe</option>
+                <option value="Suite">Suite</option>
+                <option value="Executive Suite">Executive Suite</option>
+                <option value="Presidential Suite">Presidential Suite</option>
+              </select>
+              <select id="pricing-status-filter" class="filter-select" style="padding: 6px 12px; border-radius: 8px; border: 1px solid var(--border-color); font-size: 0.82rem;">
+                <option value="All">All Statuses</option>
+                <option value="Available">Available</option>
+                <option value="Occupied">Occupied</option>
+                <option value="Reserved">Reserved</option>
+                <option value="Maintenance">Maintenance</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="custom-table" id="dynamic-pricing-table">
+              <thead>
+                <tr>
+                  <th>Room</th>
+                  <th>Category &amp; Floor</th>
+                  <th>Status</th>
+                  <th>Base Price</th>
+                  <th>Demand Score (Live Control)</th>
+                  <th>AI Dynamic Price</th>
+                  <th>Surge / Delta</th>
+                  <th>AI Signal</th>
+                </tr>
+              </thead>
+              <tbody id="pricing-table-tbody">
+                <tr>
+                  <td colspan="8" style="text-align: center; padding: 36px; color: var(--text-muted);">
+                    <i class="fa-solid fa-spinner fa-spin" style="font-size: 1.5rem; margin-bottom: 8px; display: block;"></i>
+                    Running Scikit-Learn Dynamic Pricing Engine against MySQL...
+                  </td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <script>
+    function showInfoToast(e, title, msg) {
+      if (e) e.preventDefault();
+      if (window.showToast) window.showToast(title, msg, 'info');
+    }
+  </script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/dynamic_pricing.js') }}"></script>
+</body>
+</html>

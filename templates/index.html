@@ -1,0 +1,734 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="StayGenius AI - Smart Hotel ERP with AI Voice Receptionist and Dynamic Pricing Engine. Premium hotel management software.">
+  <title>StayGenius AI | Smart Hotel ERP & Hospitality Platform</title>
+
+  <!-- Google Fonts & Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Core Stylesheet -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+<body>
+  {% set rc = room_counts if (room_counts is defined and room_counts) else {'total': 30, 'available': 0, 'occupied': 25, 'reserved': 5, 'maintenance': 0, 'occupied_pct': 83.3} %}
+
+  <!-- ==========================================================================
+       HEADER & NAVIGATION BAR
+       ========================================================================== -->
+  <header class="site-header">
+    <div class="container nav-container">
+      <!-- Brand Logo -->
+      <a href="{{ url_for('home') }}" class="brand-logo">
+        <div class="brand-icon-wrap">
+          <i class="fa-solid fa-hotel"></i>
+        </div>
+        <div class="brand-text">
+          <span class="brand-title">StayGenius <span>AI</span></span>
+          <span class="brand-subtitle">Smart Hotel ERP</span>
+        </div>
+      </a>
+
+      <!-- Desktop Navigation Menu -->
+      <nav class="nav-links">
+        <a href="#home" class="nav-link active">Home</a>
+        <a href="#about" class="nav-link">About</a>
+        <a href="#features" class="nav-link">Features</a>
+        <a href="#rooms-preview" class="nav-link">Suites & Rooms</a>
+        <a href="#contact" class="nav-link">Contact</a>
+      </nav>
+
+      <!-- Navigation Action & Mobile Menu Toggle -->
+      <div class="nav-actions">
+        <a href="{{ url_for('guest_login') }}" class="btn btn-outline-white btn-sm" style="border: 1px solid #D6A85F; color: #D6A85F;">
+          <i class="fa-solid fa-key"></i>
+          <span>My Digital Key</span>
+        </a>
+        <a href="{{ url_for('login') }}" class="btn btn-gold btn-sm">
+          <i class="fa-solid fa-arrow-right-to-bracket"></i>
+          <span>Admin Login</span>
+        </a>
+        <button class="mobile-nav-toggle" aria-label="Toggle Navigation Menu">
+          <i class="fa-solid fa-bars"></i>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- ==========================================================================
+       HERO SECTION
+       ========================================================================== -->
+  <section class="hero-section" id="home">
+    <div class="container hero-grid">
+      <!-- Left Column: Value Proposition -->
+      <div class="hero-content">
+        <h1 class="hero-title">
+          Where Every Stay <br>
+          <span class="highlight">Becomes Smarter</span>
+        </h1>
+
+        <h3 class="hero-subheading">Precision-Driven Management for Modern Hotels.</h3>
+
+        <p class="hero-subtitle">
+          Manage rooms, bookings, and guest operations effortlessly through one centralized platform designed for smarter and more efficient hotel management.
+        </p>
+
+        <div class="hero-cta-group" style="position: relative; z-index: 10; pointer-events: auto;">
+          <button type="button" class="btn btn-gold btn-book-room" id="btn-hero-book-room" data-bs-toggle="modal" data-bs-target="#bookingModal" data-open-modal="booking-modal" style="pointer-events: auto; position: relative; z-index: 10; cursor: pointer;">
+            <i class="fa-solid fa-calendar-check"></i>
+            <span>Book a Room</span>
+          </button>
+          <a href="#features" class="btn btn-outline-white" style="pointer-events: auto; position: relative; z-index: 10; cursor: pointer;">
+            <i class="fa-solid fa-compass"></i>
+            <span>Explore Features</span>
+          </a>
+          <a href="{{ url_for('login') }}" class="btn btn-primary" style="pointer-events: auto; position: relative; z-index: 10; cursor: pointer;">
+            <i class="fa-solid fa-chart-line"></i>
+            <span>Launch Admin ERP</span>
+          </a>
+        </div>
+
+        <!-- Hero Metric Highlights -->
+        <div class="hero-stats-row">
+          <div class="stat-item">
+            <h3>30+</h3>
+            <p>Boutique Rooms</p>
+          </div>
+          <div class="stat-item">
+            <h3>99.8%</h3>
+            <p>Operational Uptime</p>
+          </div>
+          <div class="stat-item">
+            <h3>₹25K+</h3>
+            <p>Daily RevPAR</p>
+          </div>
+          <div class="stat-item">
+            <h3>24/7</h3>
+            <p>Front-Desk Sync</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Column: Interactive ERP Showcase Visual Card -->
+      <div class="hero-visual-card">
+        <!-- Floating Interactive Badge -->
+        <div class="floating-kpi-chip">
+          <div class="kpi-chip-icon">
+            <i class="fa-solid fa-shield-halved"></i>
+          </div>
+          <div class="kpi-chip-text">
+            <strong>Room Inventory Live</strong>
+            <span>Active Sync Enabled</span>
+          </div>
+        </div>
+
+        <div class="preview-mockup-header">
+          <div class="mockup-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <span class="mockup-status-tag">ERP SYSTEM ONLINE</span>
+        </div>
+
+        <div class="preview-mockup-body">
+          <div class="preview-metric-box">
+            <div class="preview-metric-info">
+              <h4>Occupancy Ratio</h4>
+              <div class="value">{{ rc.occupied_pct }}%</div>
+            </div>
+            <div class="metric-trend">
+              <i class="fa-solid fa-hotel"></i> {{ rc.occupied }}/{{ rc.total }} Rooms Occupied
+            </div>
+          </div>
+
+          <div class="preview-metric-box">
+            <div class="preview-metric-info">
+              <h4>Available Rooms</h4>
+              <div class="value {% if rc.available > 0 %}text-gold{% else %}text-muted{% endif %}">
+                {% if rc.available > 0 %}{{ rc.available }} Suites Ready{% else %}0 Rooms Available{% endif %}
+              </div>
+            </div>
+            {% if rc.available > 0 %}
+              <span class="badge badge-success">Clean & Prepped</span>
+            {% else %}
+              <span class="badge" style="background: rgba(239, 68, 68, 0.2); color: #EF4444; border: 1px solid rgba(239, 68, 68, 0.35);">Fully Booked</span>
+            {% endif %}
+          </div>
+
+          <div class="ai-pulse-indicator">
+            <div class="pulse-dot"></div>
+            <span><strong>StayGenius Core:</strong> Monitoring front desk status & guest arrivals</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       ABOUT SECTION
+       ========================================================================== */ -->
+  <section class="section about-section" id="about">
+    <div class="container about-grid">
+      <div class="about-image-wrapper">
+        <img src="https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=1200&q=80"
+             alt="Luxury Hotel Lobby and Management"
+             class="about-main-img">
+        <div class="about-floating-badge">
+          <div class="number">100%</div>
+          <p>Real-time frontend state persistence with seamless navigation across all 4 modules.</p>
+        </div>
+      </div>
+
+      <div class="about-content">
+        <span class="section-subtitle">About StayGenius AI</span>
+        <h2 class="section-title">A Unified Hotel ERP Tailored for Modern Hospitality</h2>
+        <p>
+          StayGenius AI is engineered to bridge traditional hotel hospitality with intelligent, automated operations.
+          Built as an enterprise-grade ERP, the platform unifies front-desk check-ins, real-time room inventories,
+          pricing strategies, and guest workflows into a seamless interface.
+        </p>
+
+        <div class="about-features-list">
+          <div class="about-feature-item">
+            <div class="about-icon">
+              <i class="fa-solid fa-check"></i>
+            </div>
+            <div class="about-feature-text">
+              <strong>Unified Multi-Tier Room Management</strong>
+              <span>Easily control Standard, Deluxe, Suite, and Executive rooms with instant status updates.</span>
+            </div>
+          </div>
+
+          <div class="about-feature-item">
+            <div class="about-icon">
+              <i class="fa-solid fa-check"></i>
+            </div>
+            <div class="about-feature-text">
+              <strong>Transparent Financial & Occupancy Analytics</strong>
+              <span>Interactive visual reports via Chart.js to monitor daily revenue and room utilization.</span>
+            </div>
+          </div>
+
+          <div class="about-feature-item">
+            <div class="about-icon">
+              <i class="fa-solid fa-check"></i>
+            </div>
+            <div class="about-feature-text">
+              <strong>Architected for Future AI & Machine Learning Integration</strong>
+              <span>Modular architecture designed for plug-and-play Python Flask, MySQL, and ML models.</span>
+            </div>
+          </div>
+        </div>
+
+        <a href="{{ url_for('rooms') }}" class="btn btn-outline-navy">
+          <i class="fa-solid fa-door-open"></i>
+          <span>View Room Inventory</span>
+        </a>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       FEATURES SECTION (SIX FEATURE CARDS)
+       ========================================================================== -->
+  <section class="section features-section" id="features">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-subtitle">System Capabilities</span>
+        <h2 class="section-title">Designed for Enterprise Hospitality</h2>
+        <p class="section-desc">
+          Explore our current Phase 1 operational modules alongside planned AI innovations slated for upcoming rollouts.
+        </p>
+      </div>
+
+      <div class="features-grid">
+        <!-- Card 1: AI Voice Receptionist -->
+        <div class="feature-card">
+          <div class="feature-card-header">
+            <div class="feature-icon-box">
+              <i class="fa-solid fa-microphone-lines"></i>
+            </div>
+            <span class="badge badge-pipeline">Phase 2: In Pipeline</span>
+          </div>
+          <h3 class="feature-card-title">AI Voice Receptionist</h3>
+          <p class="feature-card-desc">
+            Natural speech reservation engine handling multilingual phone calls, guest room service requests, and automated FAQ responses around the clock.
+          </p>
+          <div class="feature-card-footer">
+            <span class="text-muted"><i class="fa-solid fa-robot"></i> LLM + Whisper Audio</span>
+            <span class="feature-action-link">Future Module <i class="fa-solid fa-lock"></i></span>
+          </div>
+        </div>
+
+        <!-- Card 2: Hotel ERP Dashboard -->
+        <div class="feature-card">
+          <div class="feature-card-header">
+            <div class="feature-icon-box">
+              <i class="fa-solid fa-chart-pie"></i>
+            </div>
+            <span class="badge badge-success">Phase 1: Active</span>
+          </div>
+          <h3 class="feature-card-title">Hotel ERP Dashboard</h3>
+          <p class="feature-card-desc">
+            Executive management console displaying live room occupancy, daily check-ins/outs, booking revenue metrics, and interactive Chart.js analytics.
+          </p>
+          <div class="feature-card-footer">
+            <span class="text-navy"><strong>Live Interactive</strong></span>
+            <a href="{{ url_for('dashboard') }}" class="feature-action-link">Explore ERP <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+        </div>
+
+        <!-- Card 3: Room and Booking Management -->
+        <div class="feature-card">
+          <div class="feature-card-header">
+            <div class="feature-icon-box">
+              <i class="fa-solid fa-bed"></i>
+            </div>
+            <span class="badge badge-success">Phase 1: Active</span>
+          </div>
+          <h3 class="feature-card-title">Room and Booking Management</h3>
+          <p class="feature-card-desc">
+            Full CRUD room inventory controller with instant status toggling (Available, Occupied, Maintenance), search filtering, and price sorting.
+          </p>
+          <div class="feature-card-footer">
+            <span class="text-navy"><strong>Full CRUD Enabled</strong></span>
+            <a href="{{ url_for('rooms') }}" class="feature-action-link">Manage Rooms <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+        </div>
+
+        <!-- Card 4: Dynamic Pricing Engine -->
+        <div class="feature-card">
+          <div class="feature-card-header">
+            <div class="feature-icon-box">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+            </div>
+            <span class="badge badge-success">Phase 2: AI Live</span>
+          </div>
+          <h3 class="feature-card-title">Dynamic Pricing Engine</h3>
+          <p class="feature-card-desc">
+            Real-time Pandas &amp; Scikit-Learn LinearRegression engine optimizing live room rates from demand scores, occupancy pressure, and category tiers.
+          </p>
+          <div class="feature-card-footer">
+            <span class="text-navy"><strong><i class="fa-solid fa-brain"></i> Scikit-Learn Active</strong></span>
+            <a href="{{ url_for('dynamic_pricing') }}" class="feature-action-link">Open Pricing Studio <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+        </div>
+
+        <!-- Card 5: MySQL Database Management -->
+        <div class="feature-card">
+          <div class="feature-card-header">
+            <div class="feature-icon-box">
+              <i class="fa-solid fa-database"></i>
+            </div>
+            <span class="badge badge-success">Live Connected</span>
+          </div>
+          <h3 class="feature-card-title">MySQL Database Management</h3>
+          <p class="feature-card-desc">
+            ACID-compliant MySQL relational database storing live room inventory, dynamic pricing rates, guest bookings, and payment transaction logs.
+          </p>
+          <div class="feature-card-footer">
+            <span class="text-navy"><strong><i class="fa-solid fa-server"></i> PyMySQL Active</strong></span>
+            <a href="{{ url_for('dashboard') }}" class="feature-action-link">View Live ERP <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+        </div>
+
+        <!-- Card 6: Automated Analytics & Excel/CSV Reporting -->
+        <div class="feature-card">
+          <div class="feature-card-header">
+            <div class="feature-icon-box">
+              <i class="fa-solid fa-chart-line"></i>
+            </div>
+            <span class="badge badge-success">Live Active</span>
+          </div>
+          <h3 class="feature-card-title">Analytics &amp; Excel Reporting</h3>
+          <p class="feature-card-desc">
+            Live hotel KPIs (ADR, RevPAR, occupancy rates, monthly trends) with one-click CSV/Excel financial &amp; booking exports from MySQL.
+          </p>
+          <div class="feature-card-footer">
+            <span class="text-navy"><strong><i class="fa-solid fa-file-csv"></i> Pandas Export Active</strong></span>
+            <a href="{{ url_for('analytics') }}" class="feature-action-link">Open Reports <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       ROOMS PREVIEW SHOWCASE
+       ========================================================================== -->
+  <section class="section" id="rooms-preview">
+    <div class="container">
+      <div class="section-header">
+        <span class="section-subtitle">Accommodations</span>
+        <h2 class="section-title">Luxury Rooms & Executive Suites</h2>
+        <p class="section-desc">
+          Preview our flagship hotel suites featuring bespoke interiors, ergonomic designs, and modern amenities.
+        </p>
+      </div>
+
+      <!-- Live Room Status Summary (MySQL staygenius_db Synced) -->
+      <div class="live-room-status-bar" style="margin: 0 auto 35px; max-width: 820px; background: rgba(13, 27, 46, 0.85); border: 1.5px solid rgba(200, 169, 106, 0.4); border-radius: 12px; padding: 14px 22px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 14px; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.25);">
+        <div style="display: flex; align-items: center; gap: 10px;">
+          <span style="display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: {% if rc.available > 0 %}#10B981{% else %}#EF4444{% endif %}; box-shadow: 0 0 10px {% if rc.available > 0 %}#10B981{% else %}#EF4444{% endif %};"></span>
+          <div>
+            <div style="font-size: 0.86rem; font-weight: 700; color: #FFFFFF; letter-spacing: 0.03em;">Live Room Availability</div>
+            <div style="font-size: 0.72rem; color: #94A3B8;">Real-time inventory synced with MySQL staygenius_db</div>
+          </div>
+        </div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px; align-items: center;">
+          <div style="background: rgba(16, 185, 129, 0.12); border: 1px solid rgba(16, 185, 129, 0.35); border-radius: 8px; padding: 6px 12px; font-size: 0.82rem; color: #34D399; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+            <i class="fa-solid fa-circle-check"></i> Available: <span>{{ rc.available }}</span>
+          </div>
+          <div style="background: rgba(59, 130, 246, 0.12); border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 8px; padding: 6px 12px; font-size: 0.82rem; color: #60A5FA; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+            <i class="fa-solid fa-user-check"></i> Occupied: <span>{{ rc.occupied }}</span>
+          </div>
+          <div style="background: rgba(245, 158, 11, 0.12); border: 1px solid rgba(245, 158, 11, 0.35); border-radius: 8px; padding: 6px 12px; font-size: 0.82rem; color: #FBBF24; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+            <i class="fa-solid fa-clock"></i> Reserved: <span>{{ rc.reserved }}</span>
+          </div>
+          {% if rc.maintenance > 0 %}
+          <div style="background: rgba(148, 163, 184, 0.12); border: 1px solid rgba(148, 163, 184, 0.35); border-radius: 8px; padding: 6px 12px; font-size: 0.82rem; color: #CBD5E1; font-weight: 700; display: inline-flex; align-items: center; gap: 6px;">
+            <i class="fa-solid fa-wrench"></i> Maintenance: <span>{{ rc.maintenance }}</span>
+          </div>
+          {% endif %}
+        </div>
+      </div>
+
+      <div class="rooms-preview-grid">
+        <!-- Room 101 -->
+        <div class="room-preview-card">
+          <div class="room-preview-image">
+            <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800&q=80" alt="Standard Room">
+            <span class="room-preview-badge">Room 101</span>
+            <div class="room-preview-price">₹2,000 / night</div>
+          </div>
+          <div class="room-preview-body">
+            <h3 class="room-preview-title">Standard Double Room</h3>
+            <div class="room-preview-meta">
+              <span><i class="fa-solid fa-user-group"></i> 2 Guests</span>
+              <span><i class="fa-solid fa-bed"></i> Double Bed</span>
+            </div>
+            <div class="room-amenities-tags">
+              <span class="amenity-tag"><i class="fa-solid fa-wifi"></i> Wi-Fi</span>
+              <span class="amenity-tag"><i class="fa-solid fa-snowflake"></i> AC</span>
+              <span class="amenity-tag"><i class="fa-solid fa-tv"></i> Smart TV</span>
+            </div>
+            <button type="button" class="btn btn-outline-navy btn-sm btn-book-room" data-bs-toggle="modal" data-bs-target="#bookingModal" data-open-modal="booking-modal" style="width: 100%; pointer-events: auto; cursor: pointer;">
+              Inquire Booking
+            </button>
+          </div>
+        </div>
+
+        <!-- Room 102 -->
+        <div class="room-preview-card">
+          <div class="room-preview-image">
+            <img src="https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=800&q=80" alt="Deluxe Room">
+            <span class="room-preview-badge">Room 102</span>
+            <div class="room-preview-price">₹3,000 / night</div>
+          </div>
+          <div class="room-preview-body">
+            <h3 class="room-preview-title">Deluxe King Room</h3>
+            <div class="room-preview-meta">
+              <span><i class="fa-solid fa-user-group"></i> 2 Guests</span>
+              <span><i class="fa-solid fa-bed"></i> King Bed</span>
+            </div>
+            <div class="room-amenities-tags">
+              <span class="amenity-tag"><i class="fa-solid fa-wifi"></i> Wi-Fi</span>
+              <span class="amenity-tag"><i class="fa-solid fa-snowflake"></i> AC</span>
+              <span class="amenity-tag"><i class="fa-solid fa-tv"></i> TV</span>
+              <span class="amenity-tag"><i class="fa-solid fa-wine-glass"></i> Mini Bar</span>
+            </div>
+            <button type="button" class="btn btn-outline-navy btn-sm btn-book-room" data-bs-toggle="modal" data-bs-target="#bookingModal" data-open-modal="booking-modal" style="width: 100%; pointer-events: auto; cursor: pointer;">
+              Inquire Booking
+            </button>
+          </div>
+        </div>
+
+        <!-- Room 103 -->
+        <div class="room-preview-card">
+          <div class="room-preview-image">
+            <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=800&q=80" alt="Suite">
+            <span class="room-preview-badge">Room 103</span>
+            <div class="room-preview-price">₹5,000 / night</div>
+          </div>
+          <div class="room-preview-body">
+            <h3 class="room-preview-title">Grand Balcony Suite</h3>
+            <div class="room-preview-meta">
+              <span><i class="fa-solid fa-user-group"></i> 4 Guests</span>
+              <span><i class="fa-solid fa-bed"></i> King Bed</span>
+            </div>
+            <div class="room-amenities-tags">
+              <span class="amenity-tag"><i class="fa-solid fa-wifi"></i> Wi-Fi</span>
+              <span class="amenity-tag"><i class="fa-solid fa-snowflake"></i> AC</span>
+              <span class="amenity-tag"><i class="fa-solid fa-panorama"></i> Balcony</span>
+            </div>
+            <button type="button" class="btn btn-outline-navy btn-sm btn-book-room" data-bs-toggle="modal" data-bs-target="#bookingModal" data-open-modal="booking-modal" style="width: 100%; pointer-events: auto; cursor: pointer;">
+              Inquire Booking
+            </button>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       CONTACT SECTION
+       ========================================================================== -->
+  <section class="section contact-section" id="contact">
+    <div class="container contact-grid">
+      <!-- Contact Info -->
+      <div class="contact-info-panel">
+        <div>
+          <span class="section-subtitle">Get in Touch</span>
+          <h2 class="section-title">Connect with StayGenius AI Hotel</h2>
+          <p class="section-desc">
+            Have questions about deploying our smart ERP at your property or preparing for Phase 2 AI features? Reach out to our team today.
+          </p>
+        </div>
+
+        <div class="contact-card-box">
+          <div class="contact-icon-wrap">
+            <i class="fa-solid fa-location-dot"></i>
+          </div>
+          <div class="contact-card-text">
+            <h4>Global Headquarters</h4>
+            <p>StayGenius Tower, Financial Technology District, Hyderabad, India</p>
+          </div>
+        </div>
+
+        <div class="contact-card-box">
+          <div class="contact-icon-wrap">
+            <i class="fa-solid fa-phone"></i>
+          </div>
+          <div class="contact-card-text">
+            <h4>Concierge & Reservations Desk</h4>
+            <p>+91 (080) 4567-8900 • 24/7 Support Hotline</p>
+          </div>
+        </div>
+
+        <div class="contact-card-box">
+          <div class="contact-icon-wrap">
+            <i class="fa-solid fa-envelope"></i>
+          </div>
+          <div class="contact-card-text">
+            <h4>Enterprise Inquiries</h4>
+            <p>erpsupport.staygenius@gmail.com</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Contact Form -->
+      <div class="contact-form-box">
+        <form id="contact-form" novalidate>
+          <div class="form-row">
+            <div class="form-group">
+              <label for="contact-name">Full Name *</label>
+              <input type="text" id="contact-name" class="input-control" placeholder="e.g. Rahul Sharma" required>
+              <div class="form-feedback"></div>
+            </div>
+
+            <div class="form-group">
+              <label for="contact-email">Email Address *</label>
+              <input type="email" id="contact-email" class="input-control" placeholder="erpsupport.staygenius@gmail.com" required>
+              <div class="form-feedback"></div>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="contact-subject">Inquiry Subject</label>
+            <input type="text" id="contact-subject" class="input-control" placeholder="e.g. ERP Demonstration / Room Booking Inquiry">
+          </div>
+
+          <div class="form-group">
+            <label for="contact-message">Message *</label>
+            <textarea id="contact-message" class="input-control" rows="4" placeholder="How can our hotel software assist your hotel?" required></textarea>
+            <div class="form-feedback"></div>
+          </div>
+
+          <button type="submit" class="btn btn-gold" style="width: 100%;">
+            <i class="fa-solid fa-paper-plane"></i>
+            <span>Submit Inquiry</span>
+          </button>
+        </form>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==========================================================================
+       FOOTER
+       ========================================================================== -->
+  <footer class="site-footer">
+    <div class="container">
+      <div class="footer-top-grid">
+        <div class="footer-brand">
+          <div class="brand-logo" style="margin-bottom: 12px;">
+            <div class="brand-icon-wrap">
+              <i class="fa-solid fa-hotel"></i>
+            </div>
+            <div class="brand-text">
+              <span class="brand-title">StayGenius <span>AI</span></span>
+              <span class="brand-subtitle">Smart Hotel ERP</span>
+            </div>
+          </div>
+          <p>
+            An intelligent enterprise hotel management ecosystem streamlining room allocations, guest experiences, and dynamic financial oversight.
+          </p>
+          <div class="footer-socials">
+            <a href="#" class="social-icon" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
+            <a href="#" class="social-icon" aria-label="Twitter"><i class="fa-brands fa-x-twitter"></i></a>
+            <a href="#" class="social-icon" aria-label="GitHub"><i class="fa-brands fa-github"></i></a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Navigation</h4>
+          <div class="footer-links">
+            <a href="#home">Home</a>
+            <a href="#about">About Platform</a>
+            <a href="#features">Planned Features</a>
+            <a href="#rooms-preview">Suites & Rooms</a>
+            <a href="{{ url_for('login') }}">Admin Login Portal</a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>ERP Modules</h4>
+          <div class="footer-links">
+            <a href="{{ url_for('dashboard') }}">Admin Dashboard</a>
+            <a href="{{ url_for('rooms') }}">Room Inventory</a>
+            <a href="{{ url_for('housekeeping') }}">Smart Housekeeping</a>
+            <a href="{{ url_for('guest_login') }}">Digital Room Key</a>
+            <a href="{{ url_for('dynamic_pricing') }}">Dynamic Pricing</a>
+            <a href="#contact">Hotel Support</a>
+          </div>
+        </div>
+
+        <div class="footer-col">
+          <h4>Operating Hours</h4>
+          <div class="footer-contact-list">
+            <div class="footer-contact-item">
+              <i class="fa-solid fa-clock"></i>
+              <span>Front Desk: 24/7 Operations</span>
+            </div>
+            <div class="footer-contact-item">
+              <i class="fa-solid fa-envelope"></i>
+              <span>Support: erpsupport.staygenius@gmail.com</span>
+            </div>
+            <div class="footer-contact-item">
+              <i class="fa-solid fa-user-shield"></i>
+              <span>Demo Login: admin@staygenius.com</span>
+            </div>
+            <div class="footer-contact-item">
+              <i class="fa-solid fa-server"></i>
+              <span>Phase 1 Frontend Prototype Active</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="footer-bottom" style="justify-content: center; text-align: center;">
+        <div>&copy; 2026 StayGenius AI. All rights reserved. Professional Final-Year ERP Prototype.</div>
+      </div>
+    </div>
+  </footer>
+
+  <!-- ==========================================================================
+       ROOM INQUIRY / LIVE MYSQL BOOKING MODAL
+       ========================================================================== -->
+  <div class="modal fade modal-overlay" id="bookingModal" data-modal-id="booking-modal" tabindex="-1" aria-labelledby="bookingModalLabel" aria-hidden="true" style="pointer-events: auto;">
+    <div class="modal-dialog modal-dialog-centered modal-container" role="document">
+      <div class="modal-header">
+        <h3 class="modal-title" id="bookingModalLabel"><i class="fa-solid fa-calendar-check text-gold"></i> Book a Luxury Suite</h3>
+        <button type="button" class="modal-close-btn" data-bs-dismiss="modal" aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+      <form id="public-booking-form" action="{{ url_for('book_room') }}" method="POST">
+        <div class="modal-body">
+          <div id="booking-form-alert" class="alert-box" style="display: none; margin-bottom: 14px; padding: 10px 14px; border-radius: 8px; font-size: 0.84rem;"></div>
+
+          <!-- Live Room Status Summary -->
+          <div class="modal-live-status" style="background: rgba(13, 27, 46, 0.85); border: 1px solid rgba(200, 169, 106, 0.3); border-radius: 8px; padding: 10px 14px; margin-bottom: 14px; display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px; font-size: 0.8rem;">
+            <span style="color: #CBD5E1; font-weight: 600;"><i class="fa-solid fa-hotel text-gold"></i> Live Property Status:</span>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+              <span style="color: #34D399; font-weight: 700;"><i class="fa-solid fa-circle" style="font-size: 0.5rem; vertical-align: middle;"></i> Available: <span id="modal-live-avail-cnt">{{ rc.available }}</span></span>
+              <span style="color: #60A5FA; font-weight: 700;"><i class="fa-solid fa-circle" style="font-size: 0.5rem; vertical-align: middle;"></i> Occupied: <span id="modal-live-occ-cnt">{{ rc.occupied }}</span></span>
+              <span style="color: #FBBF24; font-weight: 700;"><i class="fa-solid fa-circle" style="font-size: 0.5rem; vertical-align: middle;"></i> Reserved: <span id="modal-live-res-cnt">{{ rc.reserved }}</span></span>
+            </div>
+          </div>
+
+          <div id="booking-no-rooms-notice" class="alert-box" style="display: {% if available_rooms|length == 0 %}block{% else %}none{% endif %}; background: #FFFBEB; color: #92400E; border: 1px solid #FDE68A; margin-bottom: 14px; padding: 10px 14px; border-radius: 8px; font-size: 0.84rem;">
+            <i class="fa-solid fa-triangle-exclamation"></i> <strong>Live Availability Notice:</strong> 0 rooms currently available for immediate check-in. All rooms are currently occupied or reserved. Please choose future dates or check back shortly.
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="booking-guest-name">Guest Full Name *</label>
+              <input type="text" id="booking-guest-name" name="guest_name" class="input-control" placeholder="e.g. Aarav Sharma" required>
+            </div>
+            <div class="form-group">
+              <label for="booking-guest-email">Email Address *</label>
+              <input type="email" id="booking-guest-email" name="email" class="input-control" placeholder="e.g. aarav@example.com" required>
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="booking-guest-phone">Phone Number *</label>
+              <input type="tel" id="booking-guest-phone" name="phone" class="input-control" placeholder="+91 98200 12345" required>
+            </div>
+            <div class="form-group">
+              <label for="booking-room-category">Select Room Category / Available Room *</label>
+              {% set avail_rooms = available_rooms if (available_rooms is defined and available_rooms) else [] %}
+              <select id="booking-room-category" name="room_id" class="input-control" required {% if avail_rooms|length == 0 %}disabled{% endif %}>
+                {% if avail_rooms|length > 0 %}
+                  <option value="" disabled selected>-- Select Available Room --</option>
+                  {% for room in avail_rooms %}
+                    <option value="{{ room.id }}" data-room-id="{{ room.id }}" data-category="{{ room.type }}">Room {{ room.number }} – {{ room.display_category }}</option>
+                  {% endfor %}
+                {% else %}
+                  <option value="" disabled selected>No Available Rooms</option>
+                {% endif %}
+              </select>
+              <input type="hidden" id="booking-room-id" name="room_id" value="">
+            </div>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group">
+              <label for="booking-check-in">Check-in Date *</label>
+              <input type="date" id="booking-check-in" name="check_in" class="input-control" required>
+            </div>
+            <div class="form-group">
+              <label for="booking-check-out">Check-out Date *</label>
+              <input type="date" id="booking-check-out" name="check_out" class="input-control" required>
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="booking-special-requests">Special Requests / Arrival Notes</label>
+            <textarea id="booking-special-requests" name="special_requests" class="input-control" rows="2" placeholder="Airport pickup, high floor, quiet room..."></textarea>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-navy modal-close-btn" data-bs-dismiss="modal">Cancel</button>
+          <button type="submit" class="btn btn-gold" id="btn-submit-public-booking">
+            <i class="fa-solid fa-calendar-check"></i> <span>Confirm Reservation</span>
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Bootstrap 5 JS Bundle -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+
+  <!-- Main JavaScript & AI Chatbot Concierge Widget -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+</body>
+</html>

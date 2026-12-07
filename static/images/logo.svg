@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 200 200" width="200" height="200">
+  <defs>
+    <linearGradient id="goldGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#D6A85F" />
+      <stop offset="100%" stop-color="#F5C978" />
+    </linearGradient>
+    <linearGradient id="navyGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#142D4E" />
+      <stop offset="100%" stop-color="#0A192F" />
+    </linearGradient>
+  </defs>
+  <!-- Background Shield -->
+  <rect width="200" height="200" rx="40" fill="url(#navyGrad)" />
+  <!-- Hotel Architecture Emblem -->
+  <path d="M100 35 L160 70 L160 160 L40 160 L40 70 Z" fill="none" stroke="url(#goldGrad)" stroke-width="8" stroke-linejoin="round" />
+  <!-- Windows Grid -->
+  <rect x="65" y="85" width="20" height="20" rx="4" fill="url(#goldGrad)" />
+  <rect x="115" y="85" width="20" height="20" rx="4" fill="url(#goldGrad)" />
+  <rect x="65" y="120" width="20" height="20" rx="4" fill="url(#goldGrad)" />
+  <rect x="115" y="120" width="20" height="20" rx="4" fill="url(#goldGrad)" />
+  <!-- Crown / AI Sparkle -->
+  <polygon points="100,20 106,32 118,34 109,42 112,54 100,47 88,54 91,42 82,34 94,32" fill="url(#goldGrad)" />
+</svg>

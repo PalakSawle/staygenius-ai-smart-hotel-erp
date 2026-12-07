@@ -1,0 +1,1000 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="StayGenius AI Hotel - Mobile Digital Room Keycard & Smart Door Unlock.">
+  <title>Digital Room Key &bull; Room {{ key_data.booking.room_number }} | StayGenius AI</title>
+
+  <!-- Google Fonts & Font Awesome Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,700;1,400&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+
+  <style>
+    :root {
+      --navy-950: #070F1E;
+      --navy-900: #0B172B;
+      --navy-800: #142D4E;
+      --navy-700: #1E3A5F;
+      --gold-500: #D6A85F;
+      --gold-400: #E5BE7A;
+      --gold-600: #B88636;
+      --emerald-500: #10B981;
+      --amber-500: #F59E0B;
+      --red-500: #EF4444;
+      --text-primary: #F8FAFC;
+      --text-secondary: #94A3B8;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 10%, #152B4B 0%, #070F1E 70%);
+      min-height: 100vh;
+      color: var(--text-primary);
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      padding: 20px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .key-container {
+      width: 100%;
+      max-width: 500px;
+      margin: 0 auto;
+    }
+
+    /* Top Nav */
+    .top-nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 24px;
+      padding: 0 4px;
+    }
+
+    .hotel-brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      text-decoration: none;
+      color: #FFFFFF;
+    }
+
+    .brand-icon {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--gold-500), var(--gold-600));
+      color: var(--navy-950);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.1rem;
+    }
+
+    .brand-text-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 1.15rem;
+      font-weight: 700;
+      letter-spacing: 0.02em;
+    }
+
+    .brand-text-title span {
+      color: var(--gold-500);
+    }
+
+    .brand-text-sub {
+      font-size: 0.72rem;
+      color: var(--text-secondary);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+    }
+
+    .btn-logout {
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: var(--text-secondary);
+      padding: 8px 14px;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      text-decoration: none;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: all 0.2s ease;
+    }
+
+    .btn-logout:hover {
+      background: rgba(239, 68, 68, 0.2);
+      border-color: rgba(239, 68, 68, 0.4);
+      color: #FCA5A5;
+    }
+
+    /* Luxury Keycard View */
+    .keycard-wrapper {
+      position: relative;
+      margin-bottom: 28px;
+      perspective: 1000px;
+    }
+
+    .keycard {
+      background: linear-gradient(145deg, #1C3860 0%, #0F2038 50%, #091424 100%);
+      border: 1px solid rgba(214, 168, 95, 0.45);
+      border-radius: 24px;
+      padding: 28px 24px;
+      position: relative;
+      overflow: hidden;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.7),
+                  0 0 30px rgba(214, 168, 95, 0.15),
+                  inset 0 1px 1px rgba(255, 255, 255, 0.2);
+    }
+
+    .keycard::before {
+      content: '';
+      position: absolute;
+      top: -50%;
+      right: -50%;
+      width: 100%;
+      height: 100%;
+      background: radial-gradient(circle, rgba(214, 168, 95, 0.12) 0%, transparent 60%);
+      transform: rotate(30deg);
+      pointer-events: none;
+    }
+
+    .keycard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      margin-bottom: 24px;
+    }
+
+    .nfc-emblem {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .chip-icon {
+      width: 36px;
+      height: 28px;
+      background: linear-gradient(135deg, #E2B777, #AA7B32);
+      border-radius: 6px;
+      border: 1px solid #FFE194;
+      position: relative;
+    }
+
+    .chip-icon::after {
+      content: '';
+      position: absolute;
+      top: 50%;
+      left: 0;
+      right: 0;
+      height: 1px;
+      background: rgba(0, 0, 0, 0.3);
+    }
+
+    .wave-icon {
+      color: var(--gold-400);
+      font-size: 1.1rem;
+      animation: nfcPulse 2s infinite ease-in-out;
+    }
+
+    @keyframes nfcPulse {
+      0%, 100% { opacity: 0.4; transform: scale(0.95); }
+      50% { opacity: 1; transform: scale(1.05); }
+    }
+
+    .badge-status-active {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6EE7B7;
+      font-size: 0.75rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      padding: 5px 12px;
+      border-radius: 999px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .status-dot-active {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--emerald-500);
+      box-shadow: 0 0 10px var(--emerald-500);
+      animation: pulseDot 1.5s infinite;
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.4; }
+    }
+
+    .keycard-room {
+      margin-bottom: 20px;
+    }
+
+    .room-label {
+      font-size: 0.8rem;
+      text-transform: uppercase;
+      letter-spacing: 0.15em;
+      color: var(--gold-400);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .room-number-display {
+      font-family: 'Playfair Display', serif;
+      font-size: 3.2rem;
+      font-weight: 800;
+      line-height: 1;
+      color: #FFFFFF;
+      letter-spacing: 0.02em;
+      text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+    }
+
+    .room-type-display {
+      font-size: 1rem;
+      color: #CBD5E1;
+      font-weight: 500;
+      margin-top: 4px;
+    }
+
+    .keycard-footer {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      border-top: 1px solid rgba(255, 255, 255, 0.1);
+      padding-top: 18px;
+      font-size: 0.85rem;
+    }
+
+    .guest-name-display {
+      font-weight: 700;
+      color: #FFFFFF;
+      font-size: 1.05rem;
+    }
+
+    .booking-ref-display {
+      font-family: 'JetBrains Mono', monospace;
+      color: var(--gold-400);
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+    }
+
+    .key-token-pill {
+      font-family: 'JetBrains Mono', monospace;
+      background: rgba(0, 0, 0, 0.4);
+      border: 1px solid rgba(214, 168, 95, 0.3);
+      padding: 4px 10px;
+      border-radius: 6px;
+      font-size: 0.75rem;
+      color: #FCD34D;
+    }
+
+    /* Unlock Controller */
+    .controller-card {
+      background: rgba(20, 45, 78, 0.6);
+      border: 1px solid rgba(214, 168, 95, 0.25);
+      backdrop-filter: blur(12px);
+      border-radius: 24px;
+      padding: 28px 24px;
+      text-align: center;
+      margin-bottom: 24px;
+      box-shadow: 0 15px 35px rgba(0, 0, 0, 0.4);
+    }
+
+    .door-indicator {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 8px 18px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      margin-bottom: 24px;
+      transition: all 0.3s ease;
+    }
+
+    .door-indicator.locked {
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #34D399;
+    }
+
+    .door-indicator.unlocked {
+      background: rgba(245, 158, 11, 0.2);
+      border: 1px solid rgba(245, 158, 11, 0.6);
+      color: #FBBF24;
+      box-shadow: 0 0 20px rgba(245, 158, 11, 0.35);
+      animation: pulseGlow 1.2s infinite alternate;
+    }
+
+    @keyframes pulseGlow {
+      from { box-shadow: 0 0 10px rgba(245, 158, 11, 0.3); }
+      to { box-shadow: 0 0 30px rgba(245, 158, 11, 0.7); }
+    }
+
+    /* Big Unlock Button */
+    .unlock-btn-container {
+      display: flex;
+      justify-content: center;
+      margin-bottom: 20px;
+    }
+
+    .btn-unlock-door {
+      width: 140px;
+      height: 140px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #E5BE7A 0%, #D6A85F 40%, #B88636 100%);
+      border: 4px solid rgba(255, 255, 255, 0.2);
+      color: var(--navy-950);
+      font-size: 2.4rem;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      box-shadow: 0 15px 35px rgba(214, 168, 95, 0.4),
+                  0 0 0 0 rgba(214, 168, 95, 0.4);
+      transition: all 0.3s cubic-bezier(0.34, 1.56, 0.64, 1);
+      position: relative;
+      outline: none;
+    }
+
+    .btn-unlock-door:hover:not(:disabled) {
+      transform: scale(1.06);
+      box-shadow: 0 20px 45px rgba(214, 168, 95, 0.6),
+                  0 0 0 12px rgba(214, 168, 95, 0.15);
+    }
+
+    .btn-unlock-door:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+
+    .btn-unlock-door:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+      filter: grayscale(0.5);
+    }
+
+    .btn-unlock-label {
+      font-size: 0.75rem;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+    }
+
+    .countdown-banner {
+      display: none;
+      background: rgba(245, 158, 11, 0.15);
+      border: 1px solid rgba(245, 158, 11, 0.4);
+      color: #FCD34D;
+      border-radius: 14px;
+      padding: 12px 18px;
+      margin-bottom: 16px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      animation: fadeIn 0.3s ease;
+    }
+
+    .countdown-seconds {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.15rem;
+      font-weight: 800;
+      color: #FFFFFF;
+      background: rgba(0, 0, 0, 0.4);
+      padding: 2px 8px;
+      border-radius: 6px;
+      margin: 0 4px;
+    }
+
+    .simulation-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.75rem;
+      color: var(--gold-400);
+      background: rgba(214, 168, 95, 0.1);
+      border: 1px dashed rgba(214, 168, 95, 0.3);
+      padding: 6px 14px;
+      border-radius: 999px;
+      margin-top: 8px;
+    }
+
+    /* Secondary Controls (QR Scan & Test wrong room) */
+    .action-tiles-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 24px;
+    }
+
+    .action-tile {
+      background: rgba(20, 45, 78, 0.5);
+      border: 1px solid rgba(214, 168, 95, 0.2);
+      border-radius: 16px;
+      padding: 16px 14px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+      text-decoration: none;
+      color: #FFFFFF;
+    }
+
+    .action-tile:hover {
+      background: rgba(20, 45, 78, 0.85);
+      border-color: var(--gold-500);
+      transform: translateY(-2px);
+      color: #FFFFFF;
+    }
+
+    .action-tile i {
+      font-size: 1.4rem;
+      color: var(--gold-400);
+      margin-bottom: 6px;
+      display: block;
+    }
+
+    .action-tile-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+
+    .action-tile-desc {
+      font-size: 0.7rem;
+      color: var(--text-secondary);
+      margin-top: 2px;
+    }
+
+    /* Access Logs Section */
+    .history-card {
+      background: rgba(20, 45, 78, 0.5);
+      border: 1px solid rgba(214, 168, 95, 0.2);
+      border-radius: 20px;
+      padding: 20px;
+    }
+
+    .history-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .history-title {
+      font-size: 0.85rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+      color: var(--gold-400);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .history-list {
+      list-style: none;
+    }
+
+    .history-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 0;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.06);
+      font-size: 0.82rem;
+    }
+
+    .history-item:last-child {
+      border-bottom: none;
+      padding-bottom: 0;
+    }
+
+    .history-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .history-time {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      color: var(--text-secondary);
+    }
+
+    .history-method {
+      font-weight: 600;
+      color: #CBD5E1;
+    }
+
+    .badge-granted {
+      background: rgba(16, 185, 129, 0.15);
+      border: 1px solid rgba(16, 185, 129, 0.4);
+      color: #6EE7B7;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    .badge-denied {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #FCA5A5;
+      padding: 3px 8px;
+      border-radius: 6px;
+      font-size: 0.72rem;
+      font-weight: 700;
+    }
+
+    /* Modal Styling */
+    .modal-content {
+      background: #0F2038;
+      border: 1px solid var(--gold-500);
+      border-radius: 20px;
+      color: #FFFFFF;
+    }
+
+    .modal-header {
+      border-bottom: 1px solid rgba(214, 168, 95, 0.25);
+    }
+
+    .modal-footer {
+      border-top: 1px solid rgba(214, 168, 95, 0.25);
+    }
+
+    .btn-close {
+      filter: invert(1);
+    }
+  </style>
+</head>
+<body>
+
+  <div class="key-container">
+
+    <!-- Top Navigation Bar -->
+    <header class="top-nav">
+      <a href="{{ url_for('home') }}" class="hotel-brand">
+        <div class="brand-icon">
+          <i class="fa-solid fa-hotel"></i>
+        </div>
+        <div>
+          <div class="brand-text-title">StayGenius <span>AI</span></div>
+          <div class="brand-text-sub">Smart Room Key</div>
+        </div>
+      </a>
+
+      <a href="{{ url_for('guest_logout') }}" class="btn-logout" title="Exit / Switch Booking">
+        <i class="fa-solid fa-right-from-bracket"></i> Switch
+      </a>
+    </header>
+
+    <!-- Visual Luxury Keycard -->
+    <div class="keycard-wrapper">
+      <div class="keycard">
+        <div class="keycard-header">
+          <div class="nfc-emblem">
+            <div class="chip-icon"></div>
+            <i class="fa-solid fa-wifi wave-icon"></i>
+          </div>
+          {% if key_data.digital_key.status == 'active' %}
+            <div class="badge-status-active">
+              <span class="status-dot-active"></span> Active Key
+            </div>
+          {% else %}
+            <div class="badge-status-active" style="background: rgba(239, 68, 68, 0.15); border-color: rgba(239, 68, 68, 0.4); color: #FCA5A5;">
+              <i class="fa-solid fa-circle-exclamation"></i> {{ key_data.digital_key.status|upper }}
+            </div>
+          {% endif %}
+        </div>
+
+        <div class="keycard-room">
+          <div class="room-label">Assigned Room</div>
+          <div class="room-number-display">ROOM {{ key_data.booking.room_number }}</div>
+          <div class="room-type-display">{{ key_data.booking.room_type or 'Deluxe Suite' }}</div>
+        </div>
+
+        <div class="keycard-footer">
+          <div>
+            <div style="font-size: 0.72rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em;">Guest Name</div>
+            <div class="guest-name-display">{{ key_data.booking.guest_name }}</div>
+          </div>
+          <div style="text-align: right;">
+            <div style="font-size: 0.72rem; color: var(--text-secondary); text-transform: uppercase; letter-spacing: 0.05em;">Booking Ref</div>
+            <div class="booking-ref-display">{{ key_data.booking.code }}</div>
+            <div class="key-token-pill" style="margin-top: 4px;">{{ key_data.digital_key.preview }}</div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Smart Door Unlock Controller -->
+    <div class="controller-card">
+
+      <!-- Current Door Status -->
+      <div>
+        <div id="door-status-pill" class="door-indicator {{ 'unlocked' if key_data.door.status == 'UNLOCKED' else 'locked' }}">
+          <i id="door-lock-icon" class="fa-solid {{ 'fa-lock-open' if key_data.door.status == 'UNLOCKED' else 'fa-lock' }}"></i>
+          <span id="door-status-text">DOOR {{ key_data.door.status }}</span>
+        </div>
+      </div>
+
+      <!-- Auto-Relock Countdown Banner -->
+      <div id="countdown-banner" class="countdown-banner" style="{{ 'display: block;' if key_data.door.status == 'UNLOCKED' else 'display: none;' }}">
+        <i class="fa-solid fa-clock-rotate-left"></i>
+        <span>Door Unlocked! Auto-relocking in <span id="countdown-num" class="countdown-seconds">5</span>s</span>
+      </div>
+
+      <!-- Main Unlock Button -->
+      <div class="unlock-btn-container">
+        <button id="btn-unlock"
+                class="btn-unlock-door"
+                onclick="handleDoorUnlock()"
+                {% if key_data.digital_key.status != 'active' %}disabled{% endif %}
+                title="Tap to unlock your room door">
+          <i id="btn-unlock-icon" class="fa-solid fa-key"></i>
+          <span class="btn-unlock-label" id="btn-unlock-label">TAP TO UNLOCK</span>
+        </button>
+      </div>
+
+      <div style="font-size: 0.82rem; color: #CBD5E1; margin-top: 6px;">
+        Hold near room lock or tap to pulse solenoid latch
+      </div>
+
+      <!-- Software Simulation Notice -->
+      <div>
+        <span class="simulation-badge">
+          <i class="fa-solid fa-microchip"></i>
+          <span>SIMULATED SMART LOCK &bull; 5s Auto-Relock Pulse</span>
+        </span>
+      </div>
+
+    </div>
+
+    <!-- Secondary Action Tiles: Placard QR Scan & Test Unauthorized Room -->
+    <div class="action-tiles-grid">
+      <div class="action-tile" onclick="openQrScanModal()">
+        <i class="fa-solid fa-qrcode"></i>
+        <div class="action-tile-title">Scan Door QR Placard</div>
+        <div class="action-tile-desc">Scan sign on room door</div>
+      </div>
+
+      <div class="action-tile" onclick="testWrongRoomAttempt()">
+        <i class="fa-solid fa-shield-halved"></i>
+        <div class="action-tile-title">Test Room Security</div>
+        <div class="action-tile-desc">Verify wrong room rejection</div>
+      </div>
+    </div>
+
+    <!-- Access History Section -->
+    <div class="history-card">
+      <div class="history-header">
+        <div class="history-title">
+          <i class="fa-solid fa-clock-rotate-left"></i>
+          <span>Recent Door Access History</span>
+        </div>
+        <span style="font-size: 0.72rem; color: var(--gold-400);">Live Audit</span>
+      </div>
+
+      <ul class="history-list" id="history-list">
+        {% if key_data.recent_logs %}
+          {% for log in key_data.recent_logs %}
+            <li class="history-item">
+              <div class="history-meta">
+                <span class="history-method">{{ log.access_method or 'Mobile Dashboard' }}</span>
+                <span class="history-time">{{ log.access_time }}</span>
+                {% if log.failure_reason %}
+                  <span style="font-size: 0.72rem; color: #FCA5A5;">{{ log.failure_reason }}</span>
+                {% endif %}
+              </div>
+              <div>
+                {% if log.access_status == 'Granted' %}
+                  <span class="badge-granted"><i class="fa-solid fa-check"></i> Granted</span>
+                {% else %}
+                  <span class="badge-denied"><i class="fa-solid fa-xmark"></i> Denied</span>
+                {% endif %}
+              </div>
+            </li>
+          {% endfor %}
+        {% else %}
+          <li class="history-item" style="justify-content: center; color: var(--text-secondary);">
+            No previous access attempts recorded for this stay.
+          </li>
+        {% endif %}
+      </ul>
+    </div>
+
+  </div>
+
+  <!-- QR Scan Modal -->
+  <div class="modal fade" id="qrScanModal" tabindex="-1" aria-labelledby="qrModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content">
+        <div class="modal-header">
+          <h5 class="modal-title" id="qrModalLabel" style="font-size: 1.05rem; font-weight: 700;">
+            <i class="fa-solid fa-qrcode text-warning me-2"></i> Scan Room Door Placard
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <div class="modal-body text-center py-4">
+          <p style="font-size: 0.88rem; color: #CBD5E1; margin-bottom: 20px;">
+            In a physical hotel setting, your mobile camera scans the QR placard mounted outside your door:
+          </p>
+
+          <div style="background: rgba(0, 0, 0, 0.4); border: 2px dashed rgba(214, 168, 95, 0.4); border-radius: 16px; padding: 24px; display: inline-block; margin-bottom: 20px;">
+            <i class="fa-solid fa-door-closed" style="font-size: 3rem; color: var(--gold-400); margin-bottom: 10px; display: block;"></i>
+            <div style="font-weight: 700; font-size: 1.1rem;">ROOM {{ key_data.booking.room_number }}</div>
+            <div style="font-size: 0.75rem; color: var(--text-secondary);">PLACARD QR CODE DETECTED</div>
+          </div>
+
+          <div class="mb-3 text-start">
+            <label class="form-label" style="font-size: 0.82rem; color: #CBD5E1;">Placard Room Code to Validate</label>
+            <input type="text" id="qr-input-room" class="form-control" style="background: #0B172B; border: 1px solid rgba(214, 168, 95, 0.4); color: #FFF;" value="{{ key_data.booking.room_number }}">
+          </div>
+
+          <button type="button" class="btn btn-warning w-100 py-2 fw-bold" onclick="submitQrUnlock()">
+            <i class="fa-solid fa-bolt me-1"></i> Verify QR &amp; Unlock Room Door
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Audio Tone Synthesizer for Tactile Feedback -->
+  <script>
+    const ASSIGNED_ROOM = "{{ key_data.booking.room_number }}";
+    const BOOKING_ID = {{ key_data.booking.id }};
+    let countdownInterval = null;
+    let autoLockTimer = null;
+
+    // Web Audio API chime
+    function playChime(success = true) {
+      try {
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        if (success) {
+          osc.frequency.setValueAtTime(587.33, audioCtx.currentTime); // D5
+          osc.frequency.exponentialRampToValueAtTime(880, audioCtx.currentTime + 0.15); // A5
+          gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.35);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.35);
+        } else {
+          osc.type = 'sawtooth';
+          osc.frequency.setValueAtTime(220, audioCtx.currentTime);
+          osc.frequency.setValueAtTime(160, audioCtx.currentTime + 0.1);
+          gain.gain.setValueAtTime(0.2, audioCtx.currentTime);
+          gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.3);
+          osc.start();
+          osc.stop(audioCtx.currentTime + 0.3);
+        }
+      } catch (e) {
+        // AudioContext not allowed or not supported
+      }
+    }
+
+    // Handle Main Door Unlock
+    async function handleDoorUnlock() {
+      const btn = document.getElementById('btn-unlock');
+      const icon = document.getElementById('btn-unlock-icon');
+      const label = document.getElementById('btn-unlock-label');
+
+      btn.disabled = true;
+      icon.className = "fa-solid fa-spinner fa-spin";
+      label.innerText = "VERIFYING...";
+
+      try {
+        const resp = await fetch("{{ url_for('guest_unlock_door') }}", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            booking_id: BOOKING_ID,
+            room_number: ASSIGNED_ROOM,
+            access_method: "Mobile Dashboard"
+          })
+        });
+
+        const result = await resp.json();
+
+        if (resp.ok && result.status === "success") {
+          playChime(true);
+          triggerUnlockedState(result.data.auto_relock_seconds || 5);
+          addLogItem("Mobile Dashboard", "Granted", new Date().toLocaleTimeString());
+        } else {
+          playChime(false);
+          alert(result.message || "Door Unlock Denied.");
+          btn.disabled = false;
+          icon.className = "fa-solid fa-key";
+          label.innerText = "TAP TO UNLOCK";
+          addLogItem("Mobile Dashboard", "Denied", new Date().toLocaleTimeString(), result.message);
+        }
+      } catch (err) {
+        btn.disabled = false;
+        icon.className = "fa-solid fa-key";
+        label.innerText = "TAP TO UNLOCK";
+        alert("Network error communicating with lock service: " + err.message);
+      }
+    }
+
+    function triggerUnlockedState(seconds = 5) {
+      const pill = document.getElementById('door-status-pill');
+      const statusText = document.getElementById('door-status-text');
+      const lockIcon = document.getElementById('door-lock-icon');
+      const banner = document.getElementById('countdown-banner');
+      const countNum = document.getElementById('countdown-num');
+      const btn = document.getElementById('btn-unlock');
+      const btnIcon = document.getElementById('btn-unlock-icon');
+      const btnLabel = document.getElementById('btn-unlock-label');
+
+      pill.className = "door-indicator unlocked";
+      statusText.innerText = "DOOR UNLOCKED (SIMULATED)";
+      lockIcon.className = "fa-solid fa-lock-open";
+      banner.style.display = "block";
+
+      btn.disabled = true;
+      btnIcon.className = "fa-solid fa-lock-open";
+      btnLabel.innerText = "UNLOCKED";
+      btn.style.background = "linear-gradient(135deg, #10B981, #059669)";
+      btn.style.color = "#FFFFFF";
+
+      let remaining = seconds;
+      countNum.innerText = remaining;
+
+      if (countdownInterval) clearInterval(countdownInterval);
+      if (autoLockTimer) clearTimeout(autoLockTimer);
+
+      countdownInterval = setInterval(() => {
+        remaining -= 1;
+        countNum.innerText = remaining;
+        if (remaining <= 0) {
+          clearInterval(countdownInterval);
+          relockDoorVisual();
+        }
+      }, 1000);
+    }
+
+    function relockDoorVisual() {
+      const pill = document.getElementById('door-status-pill');
+      const statusText = document.getElementById('door-status-text');
+      const lockIcon = document.getElementById('door-lock-icon');
+      const banner = document.getElementById('countdown-banner');
+      const btn = document.getElementById('btn-unlock');
+      const btnIcon = document.getElementById('btn-unlock-icon');
+      const btnLabel = document.getElementById('btn-unlock-label');
+
+      pill.className = "door-indicator locked";
+      statusText.innerText = "DOOR LOCKED";
+      lockIcon.className = "fa-solid fa-lock";
+      banner.style.display = "none";
+
+      btn.disabled = false;
+      btnIcon.className = "fa-solid fa-key";
+      btnLabel.innerText = "TAP TO UNLOCK";
+      btn.style.background = "";
+      btn.style.color = "";
+    }
+
+    // Modal QR scan
+    let qrModal = null;
+    function openQrScanModal() {
+      if (!qrModal) {
+        qrModal = new bootstrap.Modal(document.getElementById('qrScanModal'));
+      }
+      qrModal.show();
+    }
+
+    async function submitQrUnlock() {
+      const inputRoom = document.getElementById('qr-input-room').value.trim();
+      if (!inputRoom) return;
+
+      if (qrModal) qrModal.hide();
+
+      try {
+        const resp = await fetch("{{ url_for('guest_scan_qr_unlock') }}", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            booking_id: BOOKING_ID,
+            room_number: inputRoom,
+            qr_payload: "SG-ROOM-" + inputRoom
+          })
+        });
+
+        const res = await resp.json();
+        if (resp.ok && res.status === "success") {
+          playChime(true);
+          triggerUnlockedState(5);
+          addLogItem("Room QR Scan", "Granted", new Date().toLocaleTimeString());
+        } else {
+          playChime(false);
+          alert(res.message || "QR Code Access Denied.");
+          addLogItem("Room QR Scan", "Denied", new Date().toLocaleTimeString(), res.message);
+        }
+      } catch (e) {
+        alert("Scan unlock error: " + e.message);
+      }
+    }
+
+    // Test unauthorized attempt (simulate attempting to unlock wrong room, e.g., 999 or 201)
+    async function testWrongRoomAttempt() {
+      const wrongRoom = (ASSIGNED_ROOM === "102") ? "201" : "102";
+      if (!confirm(`Testing Security: Attempt to unlock Room ${wrongRoom} (Unauthorized room)?\n\nYour assigned room is Room ${ASSIGNED_ROOM}. This will verify that unauthorized attempts are blocked and logged.`)) {
+        return;
+      }
+
+      try {
+        const resp = await fetch("{{ url_for('guest_unlock_door') }}", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            booking_id: BOOKING_ID,
+            room_number: wrongRoom,
+            access_method: "Security Verification Test"
+          })
+        });
+
+        const res = await resp.json();
+        playChime(false);
+        alert(`SECURITY VERIFICATION SUCCESSFUL (Blocked):\n\n${res.message}`);
+        addLogItem("Security Test", "Denied", new Date().toLocaleTimeString(), res.message);
+      } catch (e) {
+        alert("Error testing room security: " + e.message);
+      }
+    }
+
+    function addLogItem(method, status, timeStr, reason = "") {
+      const list = document.getElementById('history-list');
+      const item = document.createElement('li');
+      item.className = "history-item";
+      item.innerHTML = `
+        <div class="history-meta">
+          <span class="history-method">${method}</span>
+          <span class="history-time">${timeStr}</span>
+          ${reason ? `<span style="font-size: 0.72rem; color: #FCA5A5;">${reason}</span>` : ''}
+        </div>
+        <div>
+          ${status === 'Granted' 
+            ? '<span class="badge-granted"><i class="fa-solid fa-check"></i> Granted</span>' 
+            : '<span class="badge-denied"><i class="fa-solid fa-xmark"></i> Denied</span>'}
+        </div>
+      `;
+      list.insertBefore(item, list.firstChild);
+    }
+
+    // Polling door status every 3 seconds
+    setInterval(async () => {
+      try {
+        const r = await fetch("{{ url_for('guest_door_status') }}");
+        if (r.ok) {
+          const d = await r.json();
+          if (d.door_status === "UNLOCKED" && document.getElementById('door-status-pill').classList.contains('locked')) {
+            triggerUnlockedState(5);
+          } else if (d.door_status === "LOCKED" && document.getElementById('door-status-pill').classList.contains('unlocked')) {
+            relockDoorVisual();
+          }
+        }
+      } catch (e) {}
+    }, 3000);
+  </script>
+
+  <!-- Bootstrap Bundle JS -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>

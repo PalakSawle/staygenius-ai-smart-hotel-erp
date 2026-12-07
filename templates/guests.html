@@ -1,0 +1,530 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="StayGenius AI Hotel ERP - Live MySQL Guest Directory & CRM Profiles.">
+  <title>Guest Directory | StayGenius AI</title>
+
+  <!-- Bootstrap 5 CSS & Font Awesome Icons -->
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Core & Dashboard Stylesheets (loaded after Bootstrap to preserve Navy & Gold ERP theme) -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- ==========================================================================
+         SIDEBAR NAVIGATION
+         ========================================================================== -->
+    <aside class="sidebar" id="admin-sidebar">
+      <div class="sidebar-header">
+        <a href="{{ url_for('home') }}" class="sidebar-brand">
+          <div class="sidebar-logo-icon">
+            <i class="fa-solid fa-hotel"></i>
+          </div>
+          <div>
+            <div class="sidebar-brand-name">StayGenius <span>AI</span></div>
+            <span class="sidebar-badge">Hotel ERP Portal</span>
+          </div>
+        </a>
+        <button class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close sidebar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="sidebar-nav-container">
+        <div class="nav-section-title">Core Operations</div>
+        <ul class="sidebar-menu">
+          <li class="sidebar-item">
+            <a href="{{ url_for('dashboard') }}">
+              <i class="fa-solid fa-gauge-high"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('rooms') }}">
+              <i class="fa-solid fa-door-open"></i>
+              <span>Room Management</span>
+              <span class="tag-pill">MySQL</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('housekeeping') }}">
+              <i class="fa-solid fa-broom"></i>
+              <span>Smart Housekeeping</span>
+              <span class="tag-pill ai-live">Live</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('admin_digital_keys') }}">
+              <i class="fa-solid fa-key"></i>
+              <span>Digital Room Keys</span>
+              <span class="tag-pill ai-live">Smart Lock</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('dashboard') }}#recent-bookings-section">
+              <i class="fa-solid fa-calendar-check"></i>
+              <span>Booking Management</span>
+            </a>
+          </li>
+          <li class="sidebar-item active">
+            <a href="{{ url_for('guests') }}">
+              <i class="fa-solid fa-users"></i>
+              <span>Guest Directory</span>
+              <span class="tag-pill">Live</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="nav-section-title">Intelligence Modules</div>
+        <ul class="sidebar-menu">
+          <li class="sidebar-item">
+            <a href="{{ url_for('dynamic_pricing') }}">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>Dynamic Pricing</span>
+              <span class="tag-pill ai-live">AI Live</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('analytics') }}">
+              <i class="fa-solid fa-chart-line"></i>
+              <span>Analytics &amp; Reports</span>
+              <span class="tag-pill ai-live">Live</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="#" onclick="showSettingsNotice(event)">
+              <i class="fa-solid fa-gear"></i>
+              <span>Settings</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <div class="sidebar-footer">
+        <div class="sidebar-user-box">
+          <div class="sidebar-user-avatar" id="sidebar-avatar-initials">AU</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name" id="sidebar-user-name">Admin User</div>
+            <div class="sidebar-user-role" id="sidebar-user-role">General Manager &amp; ERP Admin</div>
+          </div>
+        </div>
+        <button class="btn-sidebar-logout" aria-label="Sign out">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          <span>Logout Portal</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==========================================================================
+         MAIN CONTENT SHELL
+         ========================================================================== -->
+    <div class="main-wrapper">
+      <header class="top-navbar">
+        <div class="top-nav-left">
+          <button class="menu-toggle-btn" id="menu-toggle-btn" aria-label="Toggle menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="top-search-bar">
+            <i class="fa-solid fa-magnifying-glass"></i>
+            <input type="text" id="guest-search-input" placeholder="Search guest name, email, phone, room...">
+          </div>
+        </div>
+
+        <div class="top-nav-right">
+          <a href="{{ url_for('dashboard') }}" class="btn btn-outline-navy btn-sm">
+            <i class="fa-solid fa-gauge-high"></i> Dashboard
+          </a>
+          <a href="{{ url_for('analytics') }}" class="btn btn-outline-navy btn-sm">
+            <i class="fa-solid fa-chart-line"></i> Analytics
+          </a>
+          <div class="admin-profile-chip" title="Active Admin Session">
+            <div class="chip-avatar" id="top-avatar-initials">AU</div>
+            <div class="chip-details">
+              <div class="chip-name" id="top-admin-name">Admin User</div>
+              <div class="chip-role" id="top-admin-role">Hotel General Manager</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <main class="dashboard-content">
+        <!-- Page Header -->
+        <div class="dashboard-page-header">
+          <div class="header-greeting">
+            <h1><i class="fa-solid fa-users text-gold"></i> Guest Directory</h1>
+            <p>Live guest CRM profiles, stay histories, and lifetime spend fetched directly from MySQL (<code>staygenius_db</code>).</p>
+          </div>
+          <div class="header-actions">
+            <button type="button" class="btn btn-outline-navy btn-sm" id="btn-refresh-guests">
+              <i class="fa-solid fa-arrows-rotate"></i> <span>Refresh Directory</span>
+            </button>
+            <button type="button" class="btn btn-gold btn-sm" data-bs-toggle="modal" data-bs-target="#addGuestModal">
+              <i class="fa-solid fa-user-plus"></i> Register Guest
+            </button>
+          </div>
+        </div>
+
+        <!-- Database Sync Status Bar -->
+        <div class="db-status-bar">
+          <div class="db-status-info">
+            <div class="db-status-pill {{ 'connected' if db_connected else 'disconnected' }}" id="guests-db-pill">
+              <span class="status-pulse-dot"></span>
+              <span id="guests-db-label">
+                {{ 'MySQL Connected (staygenius_db · guests & bookings)' if db_connected else 'MySQL Disconnected' }}
+              </span>
+            </div>
+            <span class="db-meta-item">
+              <i class="fa-regular fa-clock"></i> Last Synced:
+              <strong id="guests-last-synced">{{ guest_data.last_synced }}</strong>
+            </span>
+          </div>
+        </div>
+
+        {% if not db_connected %}
+        <div class="alert alert-danger d-flex align-items-center gap-3 mb-4" role="alert">
+          <i class="fa-solid fa-triangle-exclamation fs-4"></i>
+          <div>
+            <strong>MySQL Database Connection Error:</strong> {{ db_error or 'Unable to connect to staygenius_db.' }}
+          </div>
+        </div>
+        {% endif %}
+
+        <!-- 4 Summary KPI Cards (Bootstrap Grid + ERP Card Design) -->
+        <div class="row g-3 mb-4">
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card h-100">
+              <div class="stat-card-top">
+                <span class="stat-card-label">Total Guest Profiles</span>
+                <div class="stat-icon-wrap navy"><i class="fa-solid fa-address-book"></i></div>
+              </div>
+              <div class="stat-card-value" id="kpi-total-guests">{{ guest_data.summary.total_guests }}</div>
+              <div class="stat-card-trend neutral"><i class="fa-solid fa-database"></i> Synced from MySQL</div>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card h-100">
+              <div class="stat-card-top">
+                <span class="stat-card-label">Currently In-House</span>
+                <div class="stat-icon-wrap green"><i class="fa-solid fa-bed"></i></div>
+              </div>
+              <div class="stat-card-value text-gold" id="kpi-inhouse-guests">{{ guest_data.summary.in_house_guests }}</div>
+              <div class="stat-card-trend up"><i class="fa-solid fa-circle-check"></i> Active Checked-In Stays</div>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card h-100">
+              <div class="stat-card-top">
+                <span class="stat-card-label">Upcoming &amp; VIP Guests</span>
+                <div class="stat-icon-wrap gold"><i class="fa-solid fa-crown"></i></div>
+              </div>
+              <div class="stat-card-value" id="kpi-vip-guests">{{ guest_data.summary.vip_guests }}</div>
+              <div class="stat-card-trend neutral" id="kpi-upcoming-label">
+                <i class="fa-solid fa-calendar-check"></i> {{ guest_data.summary.upcoming_guests }} Upcoming Reservations
+              </div>
+            </div>
+          </div>
+
+          <div class="col-12 col-sm-6 col-xl-3">
+            <div class="stat-card h-100">
+              <div class="stat-card-top">
+                <span class="stat-card-label">Total Guest Spend</span>
+                <div class="stat-icon-wrap emerald"><i class="fa-solid fa-indian-rupee-sign"></i></div>
+              </div>
+              <div class="stat-card-value" id="kpi-total-spend">{{ guest_data.summary.total_guest_spend_formatted }}</div>
+              <div class="stat-card-trend up"><i class="fa-solid fa-arrow-trend-up"></i> Cumulative Bookings Volume</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Guest Directory Bootstrap Card & Data Table -->
+        <div class="card border-0 shadow-sm rounded-4 overflow-hidden">
+          <div class="card-header bg-white py-3 px-4 d-flex flex-wrap justify-content-between align-items-center gap-3 border-bottom">
+            <div>
+              <h5 class="mb-0 fw-bold" style="color: var(--primary-navy);">
+                <i class="fa-solid fa-table-list me-2 text-gold"></i>Registered Guests &amp; Booking Profiles
+              </h5>
+              <small class="text-muted">Live profiles combined from MySQL <code>guests</code> and <code>bookings</code> tables</small>
+            </div>
+            <div class="d-flex flex-wrap gap-2 align-items-center">
+              <select id="guest-status-filter" class="form-select form-select-sm" style="width: auto;">
+                <option value="All">All Stay Statuses</option>
+                <option value="Checked-In">Checked-In</option>
+                <option value="Confirmed">Confirmed</option>
+                <option value="Reserved">Reserved</option>
+                <option value="Checked-Out">Checked-Out</option>
+                <option value="Pending">Pending</option>
+                <option value="Registered">Registered Only</option>
+              </select>
+              <select id="guest-tier-filter" class="form-select form-select-sm" style="width: auto;">
+                <option value="All">All Tiers</option>
+                <option value="Platinum VIP">Platinum VIP</option>
+                <option value="Gold Member">Gold Member</option>
+                <option value="Silver Member">Silver Member</option>
+                <option value="Standard">Standard</option>
+              </select>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover align-middle mb-0" id="guests-directory-table">
+              <thead class="table-light">
+                <tr style="font-size: 0.78rem; text-transform: uppercase; letter-spacing: 0.4px; color: var(--text-muted);">
+                  <th class="ps-4 py-3">Guest Profile</th>
+                  <th class="py-3">Contact Details</th>
+                  <th class="py-3">ID Proof &amp; Tier</th>
+                  <th class="py-3">Latest Room &amp; Stay Dates</th>
+                  <th class="py-3 text-center">Stays</th>
+                  <th class="py-3">Total Spend</th>
+                  <th class="pe-4 py-3">Stay Status</th>
+                </tr>
+              </thead>
+              <tbody id="guests-table-tbody">
+                {% if guest_data.guests %}
+                  {% for g in guest_data.guests %}
+                  <tr data-status="{{ g.stay_status }}" data-tier="{{ g.vip_tier }}">
+                    <td class="ps-4 py-3">
+                      <div class="d-flex align-items-center gap-3">
+                        <div class="guest-avatar">{{ g.name[:2]|upper }}</div>
+                        <div>
+                          <div class="fw-bold" style="color: var(--primary-navy);">{{ g.name }}</div>
+                          <small class="text-muted">Ref: #{{ g.latest_booking_code }}</small>
+                        </div>
+                      </div>
+                    </td>
+                    <td class="py-3">
+                      <div style="font-size: 0.86rem;"><i class="fa-regular fa-envelope text-muted me-1"></i>{{ g.email }}</div>
+                      <small class="text-muted"><i class="fa-solid fa-phone me-1"></i>{{ g.phone }}</small>
+                    </td>
+                    <td class="py-3">
+                      <div style="font-size: 0.82rem; font-weight: 600;">{{ g.id_proof }}</div>
+                      {% if 'Platinum' in g.vip_tier %}
+                        <span class="badge rounded-pill text-bg-warning text-dark mt-1"><i class="fa-solid fa-crown me-1"></i>{{ g.vip_tier }}</span>
+                      {% elif 'Gold' in g.vip_tier %}
+                        <span class="badge rounded-pill text-bg-primary mt-1">{{ g.vip_tier }}</span>
+                      {% else %}
+                        <span class="badge rounded-pill text-bg-secondary mt-1">{{ g.vip_tier }}</span>
+                      {% endif %}
+                    </td>
+                    <td class="py-3">
+                      <span class="room-number-pill">{{ g.latest_room }}</span>
+                      <div class="text-muted mt-1" style="font-size: 0.76rem;">
+                        {{ g.latest_check_in }} → {{ g.latest_check_out }}
+                      </div>
+                    </td>
+                    <td class="py-3 text-center">
+                      <span class="badge rounded-pill bg-light text-dark border px-3 py-1 fw-bold">{{ g.total_bookings }}</span>
+                    </td>
+                    <td class="py-3">
+                      <strong style="color: var(--primary-navy);">₹{{ "{:,.0f}".format(g.total_spend) }}</strong>
+                    </td>
+                    <td class="pe-4 py-3">
+                      {% if g.stay_status == 'Checked-In' %}
+                        <span class="badge rounded-pill text-bg-success px-3 py-2"><i class="fa-solid fa-circle-check me-1"></i>Checked-In</span>
+                      {% elif g.stay_status == 'Confirmed' %}
+                        <span class="badge rounded-pill text-bg-primary px-3 py-2"><i class="fa-solid fa-calendar-check me-1"></i>Confirmed</span>
+                      {% elif g.stay_status == 'Reserved' %}
+                        <span class="badge rounded-pill text-bg-warning text-dark px-3 py-2"><i class="fa-solid fa-bookmark me-1"></i>Reserved</span>
+                      {% elif g.stay_status == 'Checked-Out' %}
+                        <span class="badge rounded-pill text-bg-secondary px-3 py-2"><i class="fa-solid fa-door-closed me-1"></i>Checked-Out</span>
+                      {% else %}
+                        <span class="badge rounded-pill text-bg-info text-dark px-3 py-2">{{ g.stay_status }}</span>
+                      {% endif %}
+                    </td>
+                  </tr>
+                  {% endfor %}
+                {% else %}
+                  <tr>
+                    <td colspan="7" class="text-center py-5 text-muted">
+                      <i class="fa-solid fa-users-slash fs-2 mb-2 d-block opacity-50"></i>
+                      <strong>No guest profiles found in MySQL.</strong>
+                      <div class="small mt-1">Click "Register Guest" to add a new guest directly to <code>staygenius_db</code>.</div>
+                    </td>
+                  </tr>
+                {% endif %}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- Bootstrap 5 Modal: Register New Guest into MySQL -->
+  <div class="modal fade" id="addGuestModal" tabindex="-1" aria-labelledby="addGuestModalLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+      <div class="modal-content border-0 shadow-lg rounded-4">
+        <div class="modal-header border-bottom px-4 py-3">
+          <h5 class="modal-title fw-bold" id="addGuestModalLabel" style="color: var(--primary-navy);">
+            <i class="fa-solid fa-user-plus text-gold me-2"></i>Register Guest Profile (MySQL)
+          </h5>
+          <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+        </div>
+        <form id="register-guest-form">
+          <div class="modal-body px-4 py-3">
+            <div id="guest-modal-alert" class="alert alert-danger d-none py-2 small"></div>
+            <div class="mb-3">
+              <label for="guest-name-input" class="form-label fw-semibold small">Full Name *</label>
+              <input type="text" class="form-control" id="guest-name-input" placeholder="e.g. Ananya Deshmukh" required>
+            </div>
+            <div class="mb-3">
+              <label for="guest-email-input" class="form-label fw-semibold small">Email Address *</label>
+              <input type="email" class="form-control" id="guest-email-input" placeholder="e.g. ananya@example.com" required>
+            </div>
+            <div class="row g-3 mb-3">
+              <div class="col-md-6">
+                <label for="guest-phone-input" class="form-label fw-semibold small">Phone Number</label>
+                <input type="text" class="form-control" id="guest-phone-input" placeholder="+91 98200 12345">
+              </div>
+              <div class="col-md-6">
+                <label for="guest-tier-input" class="form-label fw-semibold small">Loyalty / VIP Tier</label>
+                <select class="form-select" id="guest-tier-input">
+                  <option value="Standard">Standard</option>
+                  <option value="Silver Member">Silver Member</option>
+                  <option value="Gold Member">Gold Member</option>
+                  <option value="Platinum VIP">Platinum VIP</option>
+                </select>
+              </div>
+            </div>
+            <div class="mb-2">
+              <label for="guest-idproof-input" class="form-label fw-semibold small">Government ID / Passport Reference</label>
+              <input type="text" class="form-control" id="guest-idproof-input" placeholder="e.g. Passport · P9910283">
+            </div>
+          </div>
+          <div class="modal-footer border-top px-4 py-3">
+            <button type="button" class="btn btn-outline-navy btn-sm" data-bs-dismiss="modal">Cancel</button>
+            <button type="submit" class="btn btn-gold btn-sm" id="btn-submit-guest">
+              <i class="fa-solid fa-floppy-disk me-1"></i> Save to MySQL
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Bootstrap 5 JS, Main ERP & AI Concierge Chatbot -->
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/js/bootstrap.bundle.min.js"></script>
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/chatbot.js') }}"></script>
+  <script>
+    function showSettingsNotice(e) {
+      if (e) e.preventDefault();
+      if (window.showToast) window.showToast('System Settings', 'MySQL and ML model parameters are configured in db_config.py and app.py.', 'info');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      // Sidebar mobile toggle & logout
+      const sidebar = document.getElementById('admin-sidebar');
+      const toggleBtn = document.getElementById('menu-toggle-btn');
+      const closeBtn = document.getElementById('sidebar-close-btn');
+      if (toggleBtn && sidebar) toggleBtn.addEventListener('click', () => sidebar.classList.toggle('open'));
+      if (closeBtn && sidebar) closeBtn.addEventListener('click', () => sidebar.classList.remove('open'));
+      document.querySelectorAll('.btn-sidebar-logout').forEach(btn => {
+        btn.addEventListener('click', () => {
+          if (confirm('Sign out of StayGenius Hotel ERP?')) {
+            sessionStorage.removeItem('staygenius_admin_auth');
+            sessionStorage.removeItem('staygenius_admin_user');
+            window.location.href = '/login';
+          }
+        });
+      });
+
+      // Live search & dropdown filters
+      const searchInput = document.getElementById('guest-search-input');
+      const statusFilter = document.getElementById('guest-status-filter');
+      const tierFilter = document.getElementById('guest-tier-filter');
+
+      function applyGuestFilters() {
+        const term = (searchInput?.value || '').toLowerCase().trim();
+        const statusVal = statusFilter?.value || 'All';
+        const tierVal = tierFilter?.value || 'All';
+        const rows = document.querySelectorAll('#guests-table-tbody tr');
+
+        rows.forEach(row => {
+          if (!row.dataset.status) return;
+          const matchesSearch = !term || row.textContent.toLowerCase().includes(term);
+          const matchesStatus = statusVal === 'All' || row.dataset.status === statusVal;
+          const matchesTier = tierVal === 'All' || row.dataset.tier === tierVal;
+          row.style.display = (matchesSearch && matchesStatus && matchesTier) ? '' : 'none';
+        });
+      }
+
+      if (searchInput) searchInput.addEventListener('input', applyGuestFilters);
+      if (statusFilter) statusFilter.addEventListener('change', applyGuestFilters);
+      if (tierFilter) tierFilter.addEventListener('change', applyGuestFilters);
+
+      // Refresh button
+      const refreshBtn = document.getElementById('btn-refresh-guests');
+      if (refreshBtn) {
+        refreshBtn.addEventListener('click', async () => {
+          const icon = refreshBtn.querySelector('i');
+          if (icon) icon.classList.add('fa-spin');
+          refreshBtn.disabled = true;
+          try {
+            const res = await fetch('/api/guests');
+            if (!res.ok) throw new Error('Could not reach MySQL Guest Directory API');
+            window.location.reload();
+          } catch (err) {
+            if (window.showToast) window.showToast('Sync Error', err.message, 'danger');
+            if (icon) icon.classList.remove('fa-spin');
+            refreshBtn.disabled = false;
+          }
+        });
+      }
+
+      // Register Guest Modal Submit (POST /api/guests)
+      const guestForm = document.getElementById('register-guest-form');
+      const alertEl = document.getElementById('guest-modal-alert');
+      const submitBtn = document.getElementById('btn-submit-guest');
+
+      if (guestForm) {
+        guestForm.addEventListener('submit', async (e) => {
+          e.preventDefault();
+          if (alertEl) alertEl.classList.add('d-none');
+
+          const payload = {
+            name: document.getElementById('guest-name-input').value.trim(),
+            email: document.getElementById('guest-email-input').value.trim(),
+            phone: document.getElementById('guest-phone-input').value.trim(),
+            vip_tier: document.getElementById('guest-tier-input').value,
+            id_proof: document.getElementById('guest-idproof-input').value.trim()
+          };
+
+          submitBtn.disabled = true;
+          submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin me-1"></i> Saving...';
+
+          try {
+            const res = await fetch('/api/guests', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (!res.ok || data.status !== 'success') {
+              throw new Error(data.message || 'Failed to register guest.');
+            }
+            if (window.showToast) window.showToast('Guest Registered', data.message, 'success');
+            setTimeout(() => window.location.reload(), 450);
+          } catch (err) {
+            if (alertEl) {
+              alertEl.textContent = err.message;
+              alertEl.classList.remove('d-none');
+            }
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = '<i class="fa-solid fa-floppy-disk me-1"></i> Save to MySQL';
+          }
+        });
+      }
+    });
+  </script>
+</body>
+</html>

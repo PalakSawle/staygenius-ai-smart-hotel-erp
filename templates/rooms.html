@@ -1,0 +1,629 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="StayGenius AI Hotel ERP - Room Management & Inventory Controller.">
+  <title>Room Management | StayGenius AI</title>
+
+  <!-- Google Fonts & Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <!-- Core, Dashboard & Rooms Stylesheets -->
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/dashboard.css') }}">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/rooms.css') }}">
+</head>
+<body>
+
+  <div class="app-layout">
+    <!-- ==========================================================================
+         SIDEBAR NAVIGATION
+         ========================================================================== -->
+    <aside class="sidebar" id="admin-sidebar">
+      <div class="sidebar-header">
+        <a href="{{ url_for('home') }}" class="sidebar-brand">
+          <div class="sidebar-logo-icon">
+            <i class="fa-solid fa-hotel"></i>
+          </div>
+          <div>
+            <div class="sidebar-brand-name">StayGenius <span>AI</span></div>
+            <span class="sidebar-badge">Hotel ERP Portal</span>
+          </div>
+        </a>
+        <button class="sidebar-close-btn" id="sidebar-close-btn" aria-label="Close sidebar">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="sidebar-nav-container">
+        <!-- Main Navigation Section -->
+        <div class="nav-section-title">Core Operations</div>
+        <ul class="sidebar-menu">
+          <li class="sidebar-item">
+            <a href="{{ url_for('dashboard') }}">
+              <i class="fa-solid fa-gauge-high"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li class="sidebar-item active">
+            <a href="{{ url_for('rooms') }}">
+              <i class="fa-solid fa-door-open"></i>
+              <span>Room Management</span>
+              <span class="tag-pill">CRUD</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('housekeeping') }}">
+              <i class="fa-solid fa-broom"></i>
+              <span>Smart Housekeeping</span>
+              <span class="tag-pill ai-live">Live</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('admin_digital_keys') }}">
+              <i class="fa-solid fa-key"></i>
+              <span>Digital Room Keys</span>
+              <span class="tag-pill ai-live">Smart Lock</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('dashboard') }}#recent-bookings-section">
+              <i class="fa-solid fa-calendar-check"></i>
+              <span>Booking Management</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('guests') }}">
+              <i class="fa-solid fa-users"></i>
+              <span>Guest Directory</span>
+              <span class="tag-pill">Live</span>
+            </a>
+          </li>
+        </ul>
+
+        <!-- Intelligence Modules Section -->
+        <div class="nav-section-title">Intelligence Modules</div>
+        <ul class="sidebar-menu">
+          <li class="sidebar-item">
+            <a href="{{ url_for('dynamic_pricing') }}">
+              <i class="fa-solid fa-wand-magic-sparkles"></i>
+              <span>Dynamic Pricing</span>
+              <span class="tag-pill ai-live">AI Live</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="{{ url_for('analytics') }}">
+              <i class="fa-solid fa-chart-line"></i>
+              <span>Analytics &amp; Reports</span>
+              <span class="tag-pill ai-live">Live</span>
+            </a>
+          </li>
+          <li class="sidebar-item">
+            <a href="#" onclick="showModuleInfo(event, 'System Settings', 'MySQL and ML model parameters are configured in db_config.py and app.py.')">
+              <i class="fa-solid fa-gear"></i>
+              <span>Settings</span>
+            </a>
+          </li>
+        </ul>
+      </div>
+
+      <!-- User Profile & Logout -->
+      <div class="sidebar-footer">
+        <div class="sidebar-user-box">
+          <div class="sidebar-user-avatar">AU</div>
+          <div class="sidebar-user-info">
+            <div class="sidebar-user-name">Admin User</div>
+            <div class="sidebar-user-role">General Manager (Admin)</div>
+          </div>
+        </div>
+        <button class="btn-sidebar-logout" aria-label="Sign out">
+          <i class="fa-solid fa-arrow-right-from-bracket"></i>
+          <span>Logout Portal</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==========================================================================
+         MAIN WRAPPER
+         ========================================================================== -->
+    <div class="main-wrapper">
+      <!-- Top Sticky Navbar -->
+      <header class="top-navbar">
+        <div class="top-nav-left">
+          <button class="menu-toggle-btn" id="menu-toggle-btn" aria-label="Toggle menu">
+            <i class="fa-solid fa-bars"></i>
+          </button>
+          <div class="top-date-display">
+            <i class="fa-solid fa-door-open"></i>
+            <span>Inventory Control Center</span>
+          </div>
+        </div>
+
+        <div class="top-nav-right">
+          <a href="{{ url_for('dashboard') }}" class="btn btn-outline-navy btn-sm">
+            <i class="fa-solid fa-gauge-high"></i> Dashboard
+          </a>
+          <a href="{{ url_for('home') }}" class="btn btn-outline-navy btn-sm">
+            <i class="fa-solid fa-house"></i> Public Site
+          </a>
+
+          <!-- Profile Chip -->
+          <div class="admin-profile-chip" title="Active Admin Session">
+            <div class="chip-avatar">AU</div>
+            <div class="chip-details">
+              <div class="chip-name">Admin User</div>
+              <div class="chip-role">Hotel ERP Admin</div>
+            </div>
+          </div>
+        </div>
+      </header>
+
+      <!-- Content Area -->
+      <main class="dashboard-content">
+        <!-- Page Header -->
+        <div class="rooms-page-header">
+          <div class="rooms-title-group">
+            <h1>Room Management &amp; Live AI Pricing</h1>
+            <p>Manage MySQL room inventory, base tariffs, live AI dynamic prices, and demand scores.</p>
+          </div>
+          <div class="rooms-header-actions">
+            <button class="btn btn-outline-navy btn-sm" id="btn-recalculate-ai-prices" title="Run Scikit-Learn Dynamic Pricing model across all MySQL rooms">
+              <i class="fa-solid fa-bolt"></i> <span>Recalculate AI Prices</span>
+            </button>
+            <a href="{{ url_for('dynamic_pricing') }}" class="btn btn-outline-navy btn-sm">
+              <i class="fa-solid fa-wand-magic-sparkles"></i> Pricing Studio
+            </a>
+            <button class="btn btn-gold" onclick="openAddModal()">
+              <i class="fa-solid fa-plus"></i> Add New Room
+            </button>
+          </div>
+        </div>
+
+        <!-- ==========================================================================
+             STATISTICS CARDS (DYNAMICALLY COMPUTED)
+             ========================================================================== -->
+        <div class="room-stats-grid">
+          <!-- Total Rooms -->
+          <div class="room-stat-card">
+            <div class="room-stat-icon total">
+              <i class="fa-solid fa-hotel"></i>
+            </div>
+            <div class="room-stat-info">
+              <h4>Total Rooms</h4>
+              <div class="stat-number" id="rooms-total-count">0</div>
+            </div>
+          </div>
+
+          <!-- Available Rooms -->
+          <div class="room-stat-card">
+            <div class="room-stat-icon available">
+              <i class="fa-solid fa-door-open"></i>
+            </div>
+            <div class="room-stat-info">
+              <h4>Available Rooms</h4>
+              <div class="stat-number text-gold" id="rooms-avail-count">0</div>
+            </div>
+          </div>
+
+          <!-- Occupied Rooms -->
+          <div class="room-stat-card">
+            <div class="room-stat-icon occupied">
+              <i class="fa-solid fa-user-lock"></i>
+            </div>
+            <div class="room-stat-info">
+              <h4>Occupied Rooms</h4>
+              <div class="stat-number" id="rooms-occup-count">0</div>
+            </div>
+          </div>
+
+          <!-- Maintenance Rooms -->
+          <div class="room-stat-card">
+            <div class="room-stat-icon maintenance">
+              <i class="fa-solid fa-screwdriver-wrench"></i>
+            </div>
+            <div class="room-stat-info">
+              <h4>Maintenance</h4>
+              <div class="stat-number" id="rooms-maint-count">0</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==========================================================================
+             TOOLBAR: SEARCH, FILTERS & VIEW TOGGLE
+             ========================================================================== -->
+        <div class="rooms-toolbar-card">
+          <div class="toolbar-filters-left">
+            <!-- Search Input -->
+            <div class="room-search-wrapper">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text"
+                     id="room-search-input"
+                     class="room-search-input"
+                     placeholder="Search room number, type, amenity...">
+            </div>
+
+            <!-- Room Type Filter -->
+            <select id="room-type-filter" class="filter-select" aria-label="Filter by Room Type">
+              <option value="All">All Room Types</option>
+              <option value="Standard">Standard</option>
+              <option value="Deluxe">Deluxe</option>
+              <option value="Suite">Suite</option>
+              <option value="Executive Suite">Executive Suite</option>
+              <option value="Presidential Suite">Presidential Suite</option>
+            </select>
+
+            <!-- Availability Status Filter -->
+            <select id="room-status-filter" class="filter-select" aria-label="Filter by Status">
+              <option value="All">All Statuses</option>
+              <option value="Available">Available Only</option>
+              <option value="Occupied">Occupied Only</option>
+              <option value="Reserved">Reserved Only</option>
+              <option value="Maintenance">Maintenance Only</option>
+            </select>
+
+            <!-- Price & Number Sorting -->
+            <select id="room-price-sort" class="filter-select" aria-label="Sort Rooms">
+              <option value="default">Sort by: Default</option>
+              <option value="price-asc">Price: Low to High</option>
+              <option value="price-desc">Price: High to Low</option>
+              <option value="number-asc">Room Number: Ascending</option>
+            </select>
+          </div>
+
+          <!-- Right View Switcher -->
+          <div class="toolbar-actions-right">
+            <div class="view-toggle-group">
+              <button class="view-toggle-btn active" data-view="grid" title="Grid Cards View">
+                <i class="fa-solid fa-grip"></i> Cards
+              </button>
+              <button class="view-toggle-btn" data-view="table" title="Data Table View">
+                <i class="fa-solid fa-table-list"></i> Table
+              </button>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==========================================================================
+             ROOMS GRID CARDS CONTAINER
+             ========================================================================== -->
+        <div class="rooms-grid" id="rooms-grid-container">
+          <!-- Dynamically populated by static/js/rooms.js -->
+        </div>
+
+        <!-- ==========================================================================
+             ROOMS DATA TABLE VIEW (ALTERNATIVE VIEW)
+             ========================================================================== -->
+        <div class="rooms-table-view-container" id="rooms-table-view-container">
+          <div class="table-responsive">
+            <table class="custom-table">
+              <thead>
+                <tr>
+                  <th>Room No.</th>
+                  <th>Room Type &amp; Photo</th>
+                  <th>Base Price</th>
+                  <th>AI Dynamic Price</th>
+                  <th>Demand &amp; Surge</th>
+                  <th>Capacity / Bed</th>
+                  <th>Status</th>
+                  <th>Actions</th>
+                </tr>
+              </thead>
+              <tbody id="rooms-table-body">
+                <!-- Dynamically populated by static/js/rooms.js -->
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Empty State Container -->
+        <div class="rooms-empty-state" id="rooms-empty-state" style="display: none;">
+          <i class="fa-solid fa-door-closed"></i>
+          <h3>No matching rooms found</h3>
+          <p>No rooms matched your current search and filter criteria. Try clearing your filters.</p>
+          <button class="btn btn-outline-navy btn-sm" onclick="resetFilters()">
+            Clear Filters
+          </button>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL: ADD & EDIT ROOM
+       ========================================================================== -->
+  <div class="modal-overlay" id="room-form-modal">
+    <div class="modal-container" style="max-width: 680px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="room-modal-title">Add New Hotel Room</h3>
+        <button class="modal-close-btn" aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <form id="room-crud-form">
+        <input type="hidden" id="modal-room-id">
+
+        <div class="modal-body">
+          <div class="modal-form-grid">
+            <!-- Room Number -->
+            <div class="form-group">
+              <label for="modal-room-number">Room Number *</label>
+              <input type="text"
+                     id="modal-room-number"
+                     class="input-control"
+                     placeholder="e.g. 105"
+                     required>
+            </div>
+
+            <!-- Room Type -->
+            <div class="form-group">
+              <label for="modal-room-type">Room Type *</label>
+              <select id="modal-room-type" class="input-control" required>
+                <option value="Standard">Standard</option>
+                <option value="Deluxe">Deluxe</option>
+                <option value="Suite">Suite</option>
+                <option value="Executive Suite">Executive Suite</option>
+                <option value="Presidential Suite">Presidential Suite</option>
+              </select>
+            </div>
+
+            <!-- Base Price Per Night -->
+            <div class="form-group">
+              <label for="modal-room-price">Base Price Per Night (₹ INR) *</label>
+              <input type="number"
+                     id="modal-room-price"
+                     class="input-control"
+                     placeholder="e.g. 3500"
+                     min="500"
+                     step="100"
+                     required>
+            </div>
+
+            <!-- AI Demand Score -->
+            <div class="form-group">
+              <label for="modal-room-demand">AI Demand Score (0.8 – 2.0) *</label>
+              <input type="number"
+                     id="modal-room-demand"
+                     class="input-control"
+                     placeholder="e.g. 1.25"
+                     min="0.8"
+                     max="2.0"
+                     step="0.05"
+                     value="1.15"
+                     required>
+            </div>
+
+            <!-- Capacity -->
+            <div class="form-group">
+              <label for="modal-room-capacity">Guest Capacity (Persons) *</label>
+              <input type="number"
+                     id="modal-room-capacity"
+                     class="input-control"
+                     placeholder="e.g. 2"
+                     min="1"
+                     max="10"
+                     value="2"
+                     required>
+            </div>
+
+            <!-- Floor -->
+            <div class="form-group">
+              <label for="modal-room-floor">Floor Level *</label>
+              <select id="modal-room-floor" class="input-control" required>
+                <option value="Floor 1">Floor 1</option>
+                <option value="Floor 2">Floor 2</option>
+                <option value="Floor 3">Floor 3</option>
+                <option value="Floor 4">Floor 4</option>
+                <option value="Floor 5">Floor 5</option>
+              </select>
+            </div>
+
+            <!-- Bed Type -->
+            <div class="form-group">
+              <label for="modal-room-bed">Bedding Configuration *</label>
+              <select id="modal-room-bed" class="input-control" required>
+                <option value="Double Bed">Double Bed</option>
+                <option value="King Bed">King Bed</option>
+                <option value="Queen Bed">Queen Bed</option>
+                <option value="Twin Bed">Twin Bed</option>
+                <option value="2 King Beds">2 King Beds</option>
+              </select>
+            </div>
+
+            <!-- Availability Status -->
+            <div class="form-group">
+              <label for="modal-room-status">Room Status *</label>
+              <select id="modal-room-status" class="input-control" required>
+                <option value="Available">Available</option>
+                <option value="Occupied">Occupied</option>
+                <option value="Reserved">Reserved</option>
+                <option value="Maintenance">Maintenance</option>
+              </select>
+            </div>
+
+            <!-- Amenities Checkboxes -->
+            <div class="form-group modal-form-full">
+              <label>Select Room Amenities</label>
+              <div class="amenities-checkbox-grid">
+                <label class="amenity-checkbox-label">
+                  <input type="checkbox" class="amenity-checkbox" value="Wi-Fi" checked> Wi-Fi
+                </label>
+                <label class="amenity-checkbox-label">
+                  <input type="checkbox" class="amenity-checkbox" value="AC" checked> Air Conditioning
+                </label>
+                <label class="amenity-checkbox-label">
+                  <input type="checkbox" class="amenity-checkbox" value="TV" checked> Smart TV
+                </label>
+                <label class="amenity-checkbox-label">
+                  <input type="checkbox" class="amenity-checkbox" value="Mini Bar"> Mini Bar
+                </label>
+                <label class="amenity-checkbox-label">
+                  <input type="checkbox" class="amenity-checkbox" value="Balcony"> Private Balcony
+                </label>
+                <label class="amenity-checkbox-label">
+                  <input type="checkbox" class="amenity-checkbox" value="Jacuzzi"> Jacuzzi Tub
+                </label>
+                <label class="amenity-checkbox-label">
+                  <input type="checkbox" class="amenity-checkbox" value="Ocean View"> Ocean View
+                </label>
+                <label class="amenity-checkbox-label">
+                  <input type="checkbox" class="amenity-checkbox" value="Work Desk"> Work Desk
+                </label>
+                <label class="amenity-checkbox-label">
+                  <input type="checkbox" class="amenity-checkbox" value="Coffee Maker"> Coffee Maker
+                </label>
+              </div>
+            </div>
+
+            <!-- Image URL with Preset Pickers -->
+            <div class="form-group modal-form-full">
+              <label for="modal-room-image">Room Image URL</label>
+              <input type="url"
+                     id="modal-room-image"
+                     class="input-control"
+                     placeholder="https://..."
+                     value="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800&q=80">
+              <div class="preset-image-selector">
+                <small style="color:var(--text-muted); font-size:0.75rem;">Or click a luxury preset photo:</small>
+                <div class="preset-thumbs-row">
+                  <img src="https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=400&q=80" class="preset-thumb selected" alt="Standard">
+                  <img src="https://images.unsplash.com/photo-1566665797739-1674de7a421a?auto=format&fit=crop&w=400&q=80" class="preset-thumb" alt="Deluxe">
+                  <img src="https://images.unsplash.com/photo-1582719478250-c89cae4dc85b?auto=format&fit=crop&w=400&q=80" class="preset-thumb" alt="Suite">
+                  <img src="https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=400&q=80" class="preset-thumb" alt="Ocean Deluxe">
+                  <img src="https://images.unsplash.com/photo-1578683010236-d716f9a3f461?auto=format&fit=crop&w=400&q=80" class="preset-thumb" alt="Grand Suite">
+                </div>
+              </div>
+            </div>
+
+            <!-- Description -->
+            <div class="form-group modal-form-full">
+              <label for="modal-room-desc">Room Description & Features</label>
+              <textarea id="modal-room-desc"
+                        class="input-control"
+                        rows="3"
+                        placeholder="Provide details about the suite, view, amenities, and guest comfort highlights..."></textarea>
+            </div>
+          </div>
+        </div>
+
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline-navy btn-sm btn-modal-cancel">Cancel</button>
+          <button type="submit" class="btn btn-gold btn-sm">
+            <i class="fa-solid fa-floppy-disk"></i> Save Room
+          </button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL: VIEW ROOM DETAILS
+       ========================================================================== -->
+  <div class="modal-overlay" id="room-details-modal">
+    <div class="modal-container" style="max-width: 620px;">
+      <div class="modal-header">
+        <h3 class="modal-title" id="detail-modal-title">Room Specifications</h3>
+        <button class="modal-close-btn" aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <img id="detail-modal-banner"
+             src=""
+             alt="Room Banner"
+             class="room-detail-banner"
+             onerror="this.src='https://images.unsplash.com/photo-1590490360182-c33d57733427?auto=format&fit=crop&w=800&q=80'">
+
+        <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:12px;">
+          <div>
+            <span style="font-size:0.75rem; color:var(--text-muted); text-transform:uppercase;">AI Dynamic Price / Night</span>
+            <div id="detail-modal-price" style="font-size:1.6rem; font-weight:800; color:var(--primary-navy);"></div>
+            <div id="detail-modal-pricing-meta" style="font-size:0.78rem; color:var(--text-muted); margin-top:2px;"></div>
+          </div>
+          <div id="detail-modal-status-badge"></div>
+        </div>
+
+        <div class="detail-specs-grid">
+          <div class="detail-spec-item">
+            <span>Guest Capacity</span>
+            <strong id="detail-modal-capacity"></strong>
+          </div>
+          <div class="detail-spec-item">
+            <span>Bed Configuration</span>
+            <strong id="detail-modal-bed"></strong>
+          </div>
+          <div class="detail-spec-item">
+            <span>AI Demand Score</span>
+            <strong id="detail-modal-demand">1.00x</strong>
+          </div>
+        </div>
+
+        <h5 style="font-size:0.9rem; color:var(--primary-navy); margin-bottom:8px;">Included Amenities</h5>
+        <div id="detail-modal-amenities" style="display:flex; flex-wrap:wrap; gap:8px; margin-bottom:20px;"></div>
+
+        <h5 style="font-size:0.9rem; color:var(--primary-navy); margin-bottom:6px;">Description</h5>
+        <p id="detail-modal-desc" style="font-size:0.88rem; color:var(--text-muted); line-height:1.6;"></p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-navy btn-sm btn-modal-cancel">Close Window</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==========================================================================
+       MODAL: CONFIRM DELETE ROOM
+       ========================================================================== -->
+  <div class="modal-overlay" id="room-delete-modal">
+    <div class="modal-container" style="max-width: 440px;">
+      <div class="modal-header">
+        <h3 class="modal-title" style="color:var(--status-danger);">
+          <i class="fa-solid fa-triangle-exclamation"></i> Delete Room
+        </h3>
+        <button class="modal-close-btn" aria-label="Close modal">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="modal-body">
+        <p style="font-size: 0.92rem; color: var(--text-dark); margin-bottom: 12px;">
+          Are you sure you want to delete <strong id="delete-room-number-display" class="text-navy"></strong>?
+        </p>
+        <p style="font-size: 0.82rem; color: var(--text-muted);">
+          This will permanently remove the room record from your MySQL database and automatically recalculate AI pricing.
+        </p>
+      </div>
+
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline-navy btn-sm btn-modal-cancel">Cancel</button>
+        <button type="button" class="btn btn-sm" id="btn-confirm-delete-room" style="background:var(--status-danger); color:#FFFFFF;">
+          <i class="fa-solid fa-trash-can"></i> Confirm Deletion
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Notification Container -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Helper Scripts -->
+  <script>
+    function showModuleInfo(e, title, msg) {
+      if (e) e.preventDefault();
+      if (window.showToast) window.showToast(title, msg, 'info');
+    }
+
+    function showGuestNotice(e) {
+      if (e) e.preventDefault();
+      if (window.showToast) {
+        window.showToast('Guest Directory', 'Guest records are live in the MySQL database.', 'info');
+      }
+    }
+  </script>
+
+  <!-- JavaScript Files -->
+  <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+  <script src="{{ url_for('static', filename='js/rooms.js') }}"></script>
+</body>
+</html>

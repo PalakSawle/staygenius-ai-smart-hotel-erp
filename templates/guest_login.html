@@ -1,0 +1,317 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="StayGenius AI Hotel - Guest Portal Login & Digital Room Key Access.">
+  <title>Guest Digital Key Login | StayGenius AI</title>
+
+  <!-- Google Fonts & Font Awesome Icons -->
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=Playfair+Display:ital,wght@0,500;0,700;1,400&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+
+  <style>
+    :root {
+      --primary: #142D4E;
+      --primary-dark: #0A192F;
+      --gold: #D6A85F;
+      --gold-light: #F4E4C1;
+      --bg-dark: #0B1320;
+      --card-bg: rgba(20, 45, 78, 0.7);
+      --card-border: rgba(214, 168, 95, 0.25);
+      --text-muted: #94A3B8;
+    }
+
+    body {
+      background: radial-gradient(circle at 50% 20%, #173258 0%, #0B1320 80%);
+      min-height: 100vh;
+      color: #E2E8F0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+    }
+
+    .guest-login-card {
+      background: var(--card-bg);
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+      border: 1px solid var(--card-border);
+      border-radius: 24px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.5), 0 0 30px rgba(214, 168, 95, 0.1);
+      max-width: 520px;
+      width: 100%;
+      overflow: hidden;
+      padding: 40px 32px;
+      animation: fadeIn 0.6s ease-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .brand-title {
+      font-family: 'Playfair Display', serif;
+      font-size: 2rem;
+      font-weight: 700;
+      color: #FFFFFF;
+      margin-top: 0;
+      margin-bottom: 8px;
+    }
+
+    .brand-title span {
+      color: var(--gold);
+    }
+
+    .form-label {
+      font-size: 0.85rem;
+      font-weight: 600;
+      color: #CBD5E1;
+      margin-bottom: 6px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .input-wrapper {
+      position: relative;
+      margin-bottom: 20px;
+    }
+
+    .input-wrapper i {
+      position: absolute;
+      left: 16px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--gold);
+      font-size: 0.95rem;
+    }
+
+    .custom-input {
+      width: 100%;
+      background: rgba(11, 19, 32, 0.7);
+      border: 1px solid rgba(214, 168, 95, 0.3);
+      border-radius: 12px;
+      padding: 13px 16px 13px 44px;
+      color: #FFFFFF;
+      font-size: 0.95rem;
+      transition: all 0.25s ease;
+    }
+
+    .custom-input:focus {
+      outline: none;
+      border-color: var(--gold);
+      box-shadow: 0 0 15px rgba(214, 168, 95, 0.3);
+      background: rgba(11, 19, 32, 0.9);
+    }
+
+    .btn-gold {
+      background: linear-gradient(135deg, #D6A85F 0%, #B88636 100%);
+      color: #0A192F;
+      font-weight: 700;
+      font-size: 1rem;
+      border: none;
+      border-radius: 12px;
+      padding: 14px 20px;
+      width: 100%;
+      letter-spacing: 0.03em;
+      transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+      box-shadow: 0 8px 20px rgba(214, 168, 95, 0.3);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+    }
+
+    .btn-gold:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 12px 28px rgba(214, 168, 95, 0.45);
+      color: #050C17;
+    }
+
+    .demo-chips-box {
+      background: rgba(11, 19, 32, 0.5);
+      border: 1px dashed rgba(214, 168, 95, 0.3);
+      border-radius: 14px;
+      padding: 16px;
+      margin-top: 24px;
+    }
+
+    .chip-title {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--gold);
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .demo-chip {
+      background: rgba(20, 45, 78, 0.6);
+      border: 1px solid rgba(214, 168, 95, 0.3);
+      color: #E2E8F0;
+      font-size: 0.78rem;
+      padding: 6px 12px;
+      border-radius: 20px;
+      cursor: pointer;
+      display: inline-block;
+      margin: 4px;
+      transition: all 0.2s ease;
+      text-decoration: none;
+    }
+
+    .demo-chip:hover {
+      background: var(--gold);
+      color: #0A192F;
+      border-color: var(--gold);
+      transform: scale(1.03);
+    }
+
+    .demo-chip.invalid-chip:hover {
+      background: #EF4444;
+      color: #FFFFFF;
+      border-color: #EF4444;
+    }
+
+    .alert-custom {
+      background: rgba(239, 68, 68, 0.15);
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      color: #FCA5A5;
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.88rem;
+      margin-bottom: 20px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .footer-links {
+      margin-top: 24px;
+      text-align: center;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .footer-links a {
+      color: var(--gold);
+      text-decoration: none;
+      font-weight: 600;
+      transition: color 0.2s ease;
+    }
+
+    .footer-links a:hover {
+      color: #FFFFFF;
+      text-decoration: underline;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="guest-login-card">
+    <div class="text-center">
+      <h1 class="brand-title">StayGenius <span>AI</span></h1>
+      <p style="color: #94A3B8; font-size: 0.9rem; margin-bottom: 24px;">
+        Access your contactless Digital Room Key &amp; Smart Door Unlock
+      </p>
+    </div>
+
+    {% if error_message %}
+      <div class="alert-custom">
+        <i class="fa-solid fa-circle-exclamation" style="font-size: 1.1rem;"></i>
+        <div>{{ error_message }}</div>
+      </div>
+    {% endif %}
+
+    <form method="POST" action="{{ url_for('guest_login') }}" id="guest-login-form">
+      <div>
+        <label class="form-label" for="booking_code">
+          <i class="fa-solid fa-receipt text-gold"></i> Booking Reference or ID
+        </label>
+        <div class="input-wrapper">
+          <i class="fa-solid fa-hashtag"></i>
+          <input type="text"
+                 name="booking_code"
+                 id="booking_code"
+                 class="custom-input"
+                 placeholder="e.g. SG-1089 or 1"
+                 value="{{ booking_code or '' }}"
+                 required autofocus>
+        </div>
+      </div>
+
+      <div>
+        <label class="form-label" for="email">
+          <i class="fa-solid fa-envelope text-gold"></i> Guest Email (Optional Verification)
+        </label>
+        <div class="input-wrapper">
+          <i class="fa-solid fa-envelope"></i>
+          <input type="email"
+                 name="email"
+                 id="email"
+                 class="custom-input"
+                 placeholder="e.g. priya.patel@email.com"
+                 value="{{ email or '' }}">
+        </div>
+      </div>
+
+      <button type="submit" class="btn-gold" id="btn-login-submit">
+        <i class="fa-solid fa-unlock-keyhole"></i> Access Digital Room Key
+      </button>
+    </form>
+
+    <!-- 1-Click Demo Evaluation Chips for Quick Testing -->
+    <div class="demo-chips-box">
+      <div class="chip-title">
+        <i class="fa-solid fa-wand-magic-sparkles"></i> 1-Click Evaluation Accounts
+      </div>
+      <div style="font-size: 0.76rem; color: #94A3B8; margin-bottom: 8px;">
+        Click any reservation below to instantly load demo credentials:
+      </div>
+      <div>
+        <span class="demo-chip" onclick="fillDemo('SG-1089', 'priya.p@corp.in')">
+          <i class="fa-solid fa-check-circle text-success"></i> Room 102 &bull; Priya Patel (Checked-In)
+        </span>
+        <span class="demo-chip" onclick="fillDemo('SG-1087', 'rohit.m@global.com')">
+          <i class="fa-solid fa-check-circle text-success"></i> Room 301 &bull; Rohit Mehta (Checked-In)
+        </span>
+        <span class="demo-chip" onclick="fillDemo('SG-1080', 'rajesh.g@enterprises.in')">
+          <i class="fa-solid fa-check-circle text-success"></i> Room 210 &bull; Rajesh Gupta (Checked-In)
+        </span>
+        <span class="demo-chip" onclick="fillDemo('SG-1118-CB04', 'palaksawle230478@acropolis.in')">
+          <i class="fa-solid fa-check-circle text-success"></i> Room 102 &bull; Palak Sawle (Checked-In)
+        </span>
+        <span class="demo-chip invalid-chip" onclick="fillDemo('SG-1088', 'anand.k@tech.com')" title="Tests rejection of confirmed/un-checked-in booking">
+          <i class="fa-solid fa-ban text-warning"></i> Room 201 &bull; Anand (Confirmed - Pre-Check-in)
+        </span>
+        <span class="demo-chip invalid-chip" onclick="fillDemo('SG-1086', 'sneha.v@design.co')" title="Tests rejection of checked-out booking">
+          <i class="fa-solid fa-clock-rotate-left text-danger"></i> Room 101 &bull; Sneha (Checked-Out)
+        </span>
+      </div>
+    </div>
+
+    <div class="footer-links">
+      <div>Are you hotel staff? <a href="{{ url_for('login') }}"><i class="fa-solid fa-user-shield"></i> ERP Staff Login</a></div>
+      <div style="margin-top: 6px;"><a href="{{ url_for('home') }}"><i class="fa-solid fa-arrow-left"></i> Return to StayGenius Hotel Home</a></div>
+    </div>
+  </div>
+
+  <script>
+    function fillDemo(code, email) {
+      document.getElementById('booking_code').value = code;
+      document.getElementById('email').value = email;
+      const btn = document.getElementById('btn-login-submit');
+      btn.style.transform = 'scale(0.98)';
+      setTimeout(() => { btn.style.transform = ''; }, 150);
+      document.getElementById('guest-login-form').submit();
+    }
+  </script>
+</body>
+</html>
