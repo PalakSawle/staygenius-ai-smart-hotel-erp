@@ -55,7 +55,7 @@ def get_db_connection():
     """
     if USE_SQLITE_FALLBACK and not _can_reach_mysql():
         import sqlite3
-        conn = sqlite3.connect(SQLITE_DB_PATH)
+        conn = sqlite3.connect(SQLITE_DB_PATH, timeout=30.0)
         conn.row_factory = sqlite3.Row
         return conn
 
@@ -87,7 +87,7 @@ def check_connection():
     if USE_SQLITE_FALLBACK and not _can_reach_mysql():
         try:
             import sqlite3
-            conn = sqlite3.connect(SQLITE_DB_PATH)
+            conn = sqlite3.connect(SQLITE_DB_PATH, timeout=30.0)
             cur = conn.cursor()
             cur.execute("SELECT 1;")
             cur.fetchone()
