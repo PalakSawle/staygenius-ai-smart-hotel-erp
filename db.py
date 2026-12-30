@@ -1435,21 +1435,21 @@ def fetch_recent_bookings(limit=50, status_filter=None):
 
         records = []
         for r in rows:
-            get = (lambda key, idx=None: r.get(key)) if isinstance(r, dict) else (lambda key, idx=None: r[idx] if idx is not None else None)
-            room_num = get("room_number")
-            pref_type = get("preferred_room_type")
+            row_dict = dict(r)
+            room_num = row_dict.get("room_number")
+            pref_type = row_dict.get("preferred_room_type")
             records.append({
-                "id": str(get("id")),
-                "booking_code": get("booking_code"),
-                "guest_name": get("guest_name"),
-                "guest_email": get("guest_email"),
+                "id": str(row_dict.get("id")),
+                "booking_code": row_dict.get("booking_code"),
+                "guest_name": row_dict.get("guest_name"),
+                "guest_email": row_dict.get("guest_email"),
                 "room_number": str(room_num) if room_num else (f"Pending ({pref_type})" if pref_type else "Unassigned"),
-                "check_in": str(get("check_in")),
-                "check_out": str(get("check_out")),
-                "amount": float(get("total_amount") or 0),
-                "status": get("status"),
+                "check_in": str(row_dict.get("check_in")),
+                "check_out": str(row_dict.get("check_out")),
+                "amount": float(row_dict.get("total_amount") or 0),
+                "status": row_dict.get("status"),
                 "preferred_room_type": pref_type or "",
-                "special_requests": get("special_requests") or ""
+                "special_requests": row_dict.get("special_requests") or ""
             })
         return True, records, None
     except Exception as e:
